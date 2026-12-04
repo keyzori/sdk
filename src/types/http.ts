@@ -1,5 +1,6 @@
 export const errors = {
 	INVALID_REQUEST: [400, "Request validation failed"],
+	CLIENT_VERSION_REQUIRED: [400, "X-Keyzori-Client-Version header is required"],
 	USER_ID_REQUIRED: [400, "User ID is required"],
 	GROUP_ID_REQUIRED: [400, "Group ID is required"],
 	HARDWARE_ID_REQUIRED: [400, "Hardware ID is required"],
@@ -17,6 +18,10 @@ export const errors = {
 	BULK_OPERATION_FAILED: [400, "Bulk operation failed"],
 	PAYLOAD_TOO_LARGE: [413, "Request body is too large"],
 	UNSUPPORTED_MEDIA_TYPE: [415, "Content-Type must be application/json"],
+	CLIENT_VERSION_UNSUPPORTED: [
+		426,
+		"Client version is not supported by this server",
+	],
 	RATE_LIMITED: [429, "Rate limit exceeded"],
 	SERVICE_UNAVAILABLE: [503, "Required service is unavailable"],
 	INTERNAL_ERROR: [500, "Internal server error"],

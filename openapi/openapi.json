@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Keyzori",
-    "version": "3.0.0-beta.3",
+    "version": "3.0.0-beta.5",
     "description": "Keyzori validates licence credentials and tracks usage. Consumption requires the environment master or an API key with the relevant usage and group permissions. New API keys start without grants."
   },
   "paths": {
@@ -177,6 +177,16 @@
           },
           "415": {
             "description": "Request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "Client version is not supported by this server",
             "content": {
               "application/json": {
                 "schema": {
@@ -422,6 +432,16 @@
           },
           "415": {
             "description": "Request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "Client version is not supported by this server",
             "content": {
               "application/json": {
                 "schema": {
@@ -911,6 +931,16 @@
           },
           "415": {
             "description": "Request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "Client version is not supported by this server",
             "content": {
               "application/json": {
                 "schema": {
@@ -1671,6 +1701,16 @@
               }
             }
           },
+          "426": {
+            "description": "Client version is not supported by this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "429": {
             "headers": {
               "Retry-After": {
@@ -1716,7 +1756,19 @@
         "x-required-scopes": [
           "licenses:validate"
         ],
-        "parameters": []
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Keyzori-Client-Version",
+            "required": true,
+            "description": "SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG.",
+            "schema": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 64
+            }
+          }
+        ]
       }
     },
     "/licenses": {
@@ -2605,6 +2657,16 @@
               }
             }
           },
+          "426": {
+            "description": "Client version is not supported by this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "429": {
             "headers": {
               "Retry-After": {
@@ -2657,6 +2719,17 @@
           }
         ],
         "parameters": [
+          {
+            "in": "header",
+            "name": "X-Keyzori-Client-Version",
+            "required": true,
+            "description": "SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG.",
+            "schema": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 64
+            }
+          },
           {
             "in": "header",
             "name": "Idempotency-Key",
@@ -2901,6 +2974,16 @@
               }
             }
           },
+          "426": {
+            "description": "Client version is not supported by this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "429": {
             "headers": {
               "Retry-After": {
@@ -3081,6 +3164,17 @@
             "schema": {
               "type": "string",
               "format": "uuid"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Keyzori-Client-Version",
+            "required": true,
+            "description": "SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG.",
+            "schema": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 64
             }
           }
         ]
@@ -3490,6 +3584,16 @@
               }
             }
           },
+          "426": {
+            "description": "Client version is not supported by this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "429": {
             "headers": {
               "Retry-After": {
@@ -3546,6 +3650,17 @@
           }
         ],
         "parameters": [
+          {
+            "in": "header",
+            "name": "X-Keyzori-Client-Version",
+            "required": true,
+            "description": "SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG.",
+            "schema": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 64
+            }
+          },
           {
             "in": "header",
             "name": "Idempotency-Key",
@@ -3787,6 +3902,16 @@
               }
             }
           },
+          "426": {
+            "description": "Client version is not supported by this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "429": {
             "headers": {
               "Retry-After": {
@@ -3835,6 +3960,17 @@
         "parameters": [
           {
             "in": "header",
+            "name": "X-Keyzori-Client-Version",
+            "required": true,
+            "description": "SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG.",
+            "schema": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 64
+            }
+          },
+          {
+            "in": "header",
             "name": "Idempotency-Key",
             "required": false,
             "description": "Reuse only for retries of the same logical operation and identical input. Conflicting reuse is rejected; issuance/rotation never replay plaintext secrets.",
@@ -3867,6 +4003,17 @@
             "schema": {
               "type": "string",
               "format": "uuid"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Keyzori-Client-Version",
+            "required": true,
+            "description": "SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG.",
+            "schema": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 64
             }
           }
         ],
@@ -4529,6 +4676,16 @@
               }
             }
           },
+          "426": {
+            "description": "Client version is not supported by this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "429": {
             "headers": {
               "Retry-After": {
@@ -4798,6 +4955,16 @@
               }
             }
           },
+          "426": {
+            "description": "Client version is not supported by this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "429": {
             "headers": {
               "Retry-After": {
@@ -4844,6 +5011,17 @@
           "licenses:enable"
         ],
         "parameters": [
+          {
+            "in": "header",
+            "name": "X-Keyzori-Client-Version",
+            "required": true,
+            "description": "SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG.",
+            "schema": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 64
+            }
+          },
           {
             "in": "header",
             "name": "Idempotency-Key",
@@ -5081,6 +5259,16 @@
               }
             }
           },
+          "426": {
+            "description": "Client version is not supported by this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "429": {
             "headers": {
               "Retry-After": {
@@ -5127,6 +5315,17 @@
           "licenses:disable"
         ],
         "parameters": [
+          {
+            "in": "header",
+            "name": "X-Keyzori-Client-Version",
+            "required": true,
+            "description": "SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG.",
+            "schema": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 64
+            }
+          },
           {
             "in": "header",
             "name": "Idempotency-Key",
@@ -5365,6 +5564,16 @@
               }
             }
           },
+          "426": {
+            "description": "Client version is not supported by this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "429": {
             "headers": {
               "Retry-After": {
@@ -5411,6 +5620,17 @@
           "licenses:rotate"
         ],
         "parameters": [
+          {
+            "in": "header",
+            "name": "X-Keyzori-Client-Version",
+            "required": true,
+            "description": "SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG.",
+            "schema": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 64
+            }
+          },
           {
             "in": "header",
             "name": "Idempotency-Key",
@@ -5668,6 +5888,16 @@
               }
             }
           },
+          "426": {
+            "description": "Client version is not supported by this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "429": {
             "headers": {
               "Retry-After": {
@@ -5714,6 +5944,17 @@
           "usage:adjust"
         ],
         "parameters": [
+          {
+            "in": "header",
+            "name": "X-Keyzori-Client-Version",
+            "required": true,
+            "description": "SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG.",
+            "schema": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 64
+            }
+          },
           {
             "in": "header",
             "name": "Idempotency-Key",
@@ -5963,6 +6204,16 @@
               }
             }
           },
+          "426": {
+            "description": "Client version is not supported by this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "429": {
             "headers": {
               "Retry-After": {
@@ -6009,6 +6260,17 @@
           "devices:remove"
         ],
         "parameters": [
+          {
+            "in": "header",
+            "name": "X-Keyzori-Client-Version",
+            "required": true,
+            "description": "SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG.",
+            "schema": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 64
+            }
+          },
           {
             "in": "header",
             "name": "Idempotency-Key",
@@ -6258,6 +6520,16 @@
               }
             }
           },
+          "426": {
+            "description": "Client version is not supported by this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "429": {
             "headers": {
               "Retry-After": {
@@ -6304,6 +6576,17 @@
           "ips:remove"
         ],
         "parameters": [
+          {
+            "in": "header",
+            "name": "X-Keyzori-Client-Version",
+            "required": true,
+            "description": "SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG.",
+            "schema": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 64
+            }
+          },
           {
             "in": "header",
             "name": "Idempotency-Key",
@@ -6643,6 +6926,16 @@
               }
             }
           },
+          "426": {
+            "description": "Client version is not supported by this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "429": {
             "headers": {
               "Retry-After": {
@@ -6689,6 +6982,17 @@
           "usage:consume"
         ],
         "parameters": [
+          {
+            "in": "header",
+            "name": "X-Keyzori-Client-Version",
+            "required": true,
+            "description": "SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG.",
+            "schema": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 64
+            }
+          },
           {
             "in": "header",
             "name": "Idempotency-Key",
@@ -6921,6 +7225,16 @@
               }
             }
           },
+          "426": {
+            "description": "Client version is not supported by this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "429": {
             "headers": {
               "Retry-After": {
@@ -6967,6 +7281,17 @@
           "devices:register"
         ],
         "parameters": [
+          {
+            "in": "header",
+            "name": "X-Keyzori-Client-Version",
+            "required": true,
+            "description": "SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG.",
+            "schema": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 64
+            }
+          },
           {
             "in": "header",
             "name": "Idempotency-Key",
@@ -7199,6 +7524,16 @@
               }
             }
           },
+          "426": {
+            "description": "Client version is not supported by this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "429": {
             "headers": {
               "Retry-After": {
@@ -7247,6 +7582,17 @@
         "parameters": [
           {
             "in": "header",
+            "name": "X-Keyzori-Client-Version",
+            "required": true,
+            "description": "SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG.",
+            "schema": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 64
+            }
+          },
+          {
+            "in": "header",
             "name": "Idempotency-Key",
             "required": false,
             "description": "Reuse only for retries of the same logical operation and identical input. Conflicting reuse is rejected; issuance/rotation never replay plaintext secrets.",
@@ -7279,6 +7625,17 @@
             "schema": {
               "type": "string",
               "format": "uuid"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Keyzori-Client-Version",
+            "required": true,
+            "description": "SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG.",
+            "schema": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 64
             }
           },
           {
@@ -7556,6 +7913,16 @@
           },
           "415": {
             "description": "Request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "Client version is not supported by this server",
             "content": {
               "application/json": {
                 "schema": {
@@ -7631,6 +7998,17 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          {
+            "in": "header",
+            "name": "X-Keyzori-Client-Version",
+            "required": true,
+            "description": "SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG.",
+            "schema": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 64
+            }
           }
         ],
         "responses": {
@@ -7895,6 +8273,16 @@
           },
           "415": {
             "description": "Request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "Client version is not supported by this server",
             "content": {
               "application/json": {
                 "schema": {
@@ -8229,6 +8617,16 @@
               }
             }
           },
+          "426": {
+            "description": "Client version is not supported by this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "429": {
             "headers": {
               "Retry-After": {
@@ -8277,6 +8675,17 @@
         ],
         "x-requires-all-groups": true,
         "parameters": [
+          {
+            "in": "header",
+            "name": "X-Keyzori-Client-Version",
+            "required": true,
+            "description": "SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG.",
+            "schema": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 64
+            }
+          },
           {
             "in": "header",
             "name": "Idempotency-Key",
@@ -8524,6 +8933,16 @@
               }
             }
           },
+          "426": {
+            "description": "Client version is not supported by this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "429": {
             "headers": {
               "Retry-After": {
@@ -8651,6 +9070,17 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 256
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Keyzori-Client-Version",
+            "required": true,
+            "description": "SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG.",
+            "schema": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 64
             }
           }
         ]
@@ -8957,6 +9387,16 @@
               }
             }
           },
+          "426": {
+            "description": "Client version is not supported by this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "429": {
             "headers": {
               "Retry-After": {
@@ -9005,6 +9445,17 @@
         ],
         "x-requires-all-groups": true,
         "parameters": [
+          {
+            "in": "header",
+            "name": "X-Keyzori-Client-Version",
+            "required": true,
+            "description": "SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG.",
+            "schema": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 64
+            }
+          },
           {
             "in": "header",
             "name": "Idempotency-Key",
@@ -9245,6 +9696,16 @@
               }
             }
           },
+          "426": {
+            "description": "Client version is not supported by this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "429": {
             "headers": {
               "Retry-After": {
@@ -9296,6 +9757,17 @@
         "parameters": [
           {
             "in": "header",
+            "name": "X-Keyzori-Client-Version",
+            "required": true,
+            "description": "SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG.",
+            "schema": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 64
+            }
+          },
+          {
+            "in": "header",
             "name": "Idempotency-Key",
             "required": false,
             "description": "Reuse only for retries of the same logical operation and identical input. Conflicting reuse is rejected; issuance/rotation never replay plaintext secrets.",
@@ -9328,6 +9800,17 @@
             "schema": {
               "type": "string",
               "format": "uuid"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Keyzori-Client-Version",
+            "required": true,
+            "description": "SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG.",
+            "schema": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 64
             }
           }
         ],
@@ -9543,6 +10026,16 @@
           },
           "415": {
             "description": "Request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "Client version is not supported by this server",
             "content": {
               "application/json": {
                 "schema": {
@@ -9880,6 +10373,16 @@
               }
             }
           },
+          "426": {
+            "description": "Client version is not supported by this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "429": {
             "headers": {
               "Retry-After": {
@@ -9928,6 +10431,17 @@
         ],
         "x-requires-all-groups": true,
         "parameters": [
+          {
+            "in": "header",
+            "name": "X-Keyzori-Client-Version",
+            "required": true,
+            "description": "SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG.",
+            "schema": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 64
+            }
+          },
           {
             "in": "header",
             "name": "Idempotency-Key",
@@ -10230,6 +10744,16 @@
               }
             }
           },
+          "426": {
+            "description": "Client version is not supported by this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "429": {
             "headers": {
               "Retry-After": {
@@ -10278,6 +10802,17 @@
         ],
         "x-requires-all-groups": true,
         "parameters": [
+          {
+            "in": "header",
+            "name": "X-Keyzori-Client-Version",
+            "required": true,
+            "description": "SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG.",
+            "schema": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 64
+            }
+          },
           {
             "in": "header",
             "name": "Idempotency-Key",
@@ -10521,6 +11056,16 @@
               }
             }
           },
+          "426": {
+            "description": "Client version is not supported by this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "429": {
             "headers": {
               "Retry-After": {
@@ -10568,6 +11113,17 @@
           "licenses:disable"
         ],
         "parameters": [
+          {
+            "in": "header",
+            "name": "X-Keyzori-Client-Version",
+            "required": true,
+            "description": "SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG.",
+            "schema": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 64
+            }
+          },
           {
             "in": "header",
             "name": "Idempotency-Key",
@@ -10957,6 +11513,16 @@
               }
             }
           },
+          "426": {
+            "description": "Client version is not supported by this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "429": {
             "headers": {
               "Retry-After": {
@@ -11005,6 +11571,17 @@
         ],
         "x-requires-all-groups": true,
         "parameters": [
+          {
+            "in": "header",
+            "name": "X-Keyzori-Client-Version",
+            "required": true,
+            "description": "SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG.",
+            "schema": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 64
+            }
+          },
           {
             "in": "header",
             "name": "Idempotency-Key",
@@ -11300,6 +11877,16 @@
               }
             }
           },
+          "426": {
+            "description": "Client version is not supported by this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "429": {
             "headers": {
               "Retry-After": {
@@ -11427,6 +12014,17 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 256
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Keyzori-Client-Version",
+            "required": true,
+            "description": "SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG.",
+            "schema": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 64
             }
           }
         ]
@@ -11828,6 +12426,16 @@
               }
             }
           },
+          "426": {
+            "description": "Client version is not supported by this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "429": {
             "headers": {
               "Retry-After": {
@@ -11875,6 +12483,17 @@
           "groups:update"
         ],
         "parameters": [
+          {
+            "in": "header",
+            "name": "X-Keyzori-Client-Version",
+            "required": true,
+            "description": "SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG.",
+            "schema": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 64
+            }
+          },
           {
             "in": "header",
             "name": "Idempotency-Key",
@@ -12115,6 +12734,16 @@
               }
             }
           },
+          "426": {
+            "description": "Client version is not supported by this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "429": {
             "headers": {
               "Retry-After": {
@@ -12165,6 +12794,17 @@
         "parameters": [
           {
             "in": "header",
+            "name": "X-Keyzori-Client-Version",
+            "required": true,
+            "description": "SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG.",
+            "schema": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 64
+            }
+          },
+          {
+            "in": "header",
             "name": "Idempotency-Key",
             "required": false,
             "description": "Reuse only for retries of the same logical operation and identical input. Conflicting reuse is rejected; issuance/rotation never replay plaintext secrets.",
@@ -12197,6 +12837,17 @@
             "schema": {
               "type": "string",
               "format": "uuid"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Keyzori-Client-Version",
+            "required": true,
+            "description": "SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG.",
+            "schema": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 64
             }
           }
         ],
@@ -12460,6 +13111,16 @@
           },
           "415": {
             "description": "Request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "Client version is not supported by this server",
             "content": {
               "application/json": {
                 "schema": {
@@ -12845,6 +13506,16 @@
               }
             }
           },
+          "426": {
+            "description": "Client version is not supported by this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "429": {
             "headers": {
               "Retry-After": {
@@ -12892,6 +13563,17 @@
           "groups:enable"
         ],
         "parameters": [
+          {
+            "in": "header",
+            "name": "X-Keyzori-Client-Version",
+            "required": true,
+            "description": "SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG.",
+            "schema": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 64
+            }
+          },
           {
             "in": "header",
             "name": "Idempotency-Key",
@@ -13242,6 +13924,16 @@
               }
             }
           },
+          "426": {
+            "description": "Client version is not supported by this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "429": {
             "headers": {
               "Retry-After": {
@@ -13289,6 +13981,17 @@
           "groups:disable"
         ],
         "parameters": [
+          {
+            "in": "header",
+            "name": "X-Keyzori-Client-Version",
+            "required": true,
+            "description": "SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG.",
+            "schema": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 64
+            }
+          },
           {
             "in": "header",
             "name": "Idempotency-Key",
@@ -13516,6 +14219,16 @@
               }
             }
           },
+          "426": {
+            "description": "Client version is not supported by this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "429": {
             "headers": {
               "Retry-After": {
@@ -13561,7 +14274,19 @@
         "x-required-scopes": [
           "events:read"
         ],
-        "parameters": []
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Keyzori-Client-Version",
+            "required": true,
+            "description": "SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG.",
+            "schema": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 64
+            }
+          }
+        ]
       }
     },
     "/events": {
@@ -13596,6 +14321,17 @@
               "maxLength": 512
             },
             "description": "Principal/grant/epoch-bound replay cursor; an expired cursor requires snapshot resynchronization."
+          },
+          {
+            "in": "header",
+            "name": "X-Keyzori-Client-Version",
+            "required": true,
+            "description": "SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG.",
+            "schema": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 64
+            }
           }
         ],
         "responses": {
@@ -17889,6 +18625,16 @@
               }
             }
           },
+          "426": {
+            "description": "Client version is not supported by this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "429": {
             "headers": {
               "Retry-After": {
@@ -18247,6 +18993,16 @@
               }
             }
           },
+          "426": {
+            "description": "Client version is not supported by this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "429": {
             "headers": {
               "Retry-After": {
@@ -18366,6 +19122,17 @@
               "type": "string",
               "format": "uuid",
               "description": "Filter audit history by ID; the response remains a collection."
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Keyzori-Client-Version",
+            "required": true,
+            "description": "SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG.",
+            "schema": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 64
             }
           }
         ]
@@ -18514,6 +19281,16 @@
               }
             }
           },
+          "426": {
+            "description": "Client version is not supported by this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "429": {
             "headers": {
               "Retry-After": {
@@ -18558,7 +19335,19 @@
         "x-required-scopes": [
           "events:subscribe"
         ],
-        "parameters": []
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Keyzori-Client-Version",
+            "required": true,
+            "description": "SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG.",
+            "schema": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 64
+            }
+          }
+        ]
       }
     },
     "/api-keys": {
@@ -18899,6 +19688,16 @@
               }
             }
           },
+          "426": {
+            "description": "Client version is not supported by this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "429": {
             "headers": {
               "Retry-After": {
@@ -18942,6 +19741,17 @@
         "operationId": "postApi-keys",
         "x-required-access": "root",
         "parameters": [
+          {
+            "in": "header",
+            "name": "X-Keyzori-Client-Version",
+            "required": true,
+            "description": "SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG.",
+            "schema": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 64
+            }
+          },
           {
             "in": "header",
             "name": "Idempotency-Key",
@@ -19254,6 +20064,16 @@
               }
             }
           },
+          "426": {
+            "description": "Client version is not supported by this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "429": {
             "headers": {
               "Retry-After": {
@@ -19405,6 +20225,17 @@
             "schema": {
               "type": "string",
               "format": "date-time"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Keyzori-Client-Version",
+            "required": true,
+            "description": "SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG.",
+            "schema": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 64
             }
           }
         ]
@@ -19734,6 +20565,16 @@
               }
             }
           },
+          "426": {
+            "description": "Client version is not supported by this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "429": {
             "headers": {
               "Retry-After": {
@@ -19777,6 +20618,17 @@
         "operationId": "patchApi-keys",
         "x-required-access": "root",
         "parameters": [
+          {
+            "in": "header",
+            "name": "X-Keyzori-Client-Version",
+            "required": true,
+            "description": "SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG.",
+            "schema": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 64
+            }
+          },
           {
             "in": "header",
             "name": "Idempotency-Key",
@@ -20018,6 +20870,16 @@
               }
             }
           },
+          "426": {
+            "description": "Client version is not supported by this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "429": {
             "headers": {
               "Retry-After": {
@@ -20063,6 +20925,17 @@
         "parameters": [
           {
             "in": "header",
+            "name": "X-Keyzori-Client-Version",
+            "required": true,
+            "description": "SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG.",
+            "schema": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 64
+            }
+          },
+          {
+            "in": "header",
             "name": "Idempotency-Key",
             "required": false,
             "description": "Reuse only for retries of the same logical operation and identical input. Conflicting reuse is rejected; issuance/rotation never replay plaintext secrets.",
@@ -20095,6 +20968,17 @@
             "schema": {
               "type": "string",
               "format": "uuid"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Keyzori-Client-Version",
+            "required": true,
+            "description": "SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG.",
+            "schema": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 64
             }
           }
         ],
@@ -20382,6 +21266,16 @@
               }
             }
           },
+          "426": {
+            "description": "Client version is not supported by this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "429": {
             "headers": {
               "Retry-After": {
@@ -20648,6 +21542,16 @@
               }
             }
           },
+          "426": {
+            "description": "Client version is not supported by this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "429": {
             "headers": {
               "Retry-After": {
@@ -20691,6 +21595,17 @@
         "operationId": "postApi-keysEnable",
         "x-required-access": "root",
         "parameters": [
+          {
+            "in": "header",
+            "name": "X-Keyzori-Client-Version",
+            "required": true,
+            "description": "SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG.",
+            "schema": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 64
+            }
+          },
           {
             "in": "header",
             "name": "Idempotency-Key",
@@ -20928,6 +21843,16 @@
               }
             }
           },
+          "426": {
+            "description": "Client version is not supported by this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "429": {
             "headers": {
               "Retry-After": {
@@ -20971,6 +21896,17 @@
         "operationId": "postApi-keysDisable",
         "x-required-access": "root",
         "parameters": [
+          {
+            "in": "header",
+            "name": "X-Keyzori-Client-Version",
+            "required": true,
+            "description": "SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG.",
+            "schema": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 64
+            }
+          },
           {
             "in": "header",
             "name": "Idempotency-Key",
@@ -21209,6 +22145,16 @@
               }
             }
           },
+          "426": {
+            "description": "Client version is not supported by this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "429": {
             "headers": {
               "Retry-After": {
@@ -21252,6 +22198,17 @@
         "operationId": "postApi-keysRotate",
         "x-required-access": "root",
         "parameters": [
+          {
+            "in": "header",
+            "name": "X-Keyzori-Client-Version",
+            "required": true,
+            "description": "SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG.",
+            "schema": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 64
+            }
+          },
           {
             "in": "header",
             "name": "Idempotency-Key",
@@ -21578,6 +22535,16 @@
               }
             }
           },
+          "426": {
+            "description": "Client version is not supported by this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "429": {
             "headers": {
               "Retry-After": {
@@ -21620,7 +22587,19 @@
         },
         "operationId": "getSettings",
         "x-required-access": "root",
-        "parameters": []
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Keyzori-Client-Version",
+            "required": true,
+            "description": "SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG.",
+            "schema": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 64
+            }
+          }
+        ]
       },
       "patch": {
         "tags": [
@@ -22076,6 +23055,16 @@
               }
             }
           },
+          "426": {
+            "description": "Client version is not supported by this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "429": {
             "headers": {
               "Retry-After": {
@@ -22119,6 +23108,17 @@
         "operationId": "patchSettings",
         "x-required-access": "root",
         "parameters": [
+          {
+            "in": "header",
+            "name": "X-Keyzori-Client-Version",
+            "required": true,
+            "description": "SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG.",
+            "schema": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 64
+            }
+          },
           {
             "in": "header",
             "name": "Idempotency-Key",
@@ -22525,6 +23525,16 @@
               }
             }
           },
+          "426": {
+            "description": "Client version is not supported by this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "429": {
             "headers": {
               "Retry-After": {
@@ -22573,6 +23583,17 @@
           "events:read"
         ],
         "parameters": [
+          {
+            "in": "header",
+            "name": "X-Keyzori-Client-Version",
+            "required": true,
+            "description": "SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG.",
+            "schema": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 64
+            }
+          },
           {
             "in": "header",
             "name": "Idempotency-Key",
@@ -22668,6 +23689,17 @@
             "required": false,
             "schema": {
               "type": "boolean"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Keyzori-Client-Version",
+            "required": true,
+            "description": "SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG.",
+            "schema": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 64
             }
           }
         ],
@@ -22953,6 +23985,16 @@
           },
           "415": {
             "description": "Request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "Client version is not supported by this server",
             "content": {
               "application/json": {
                 "schema": {
@@ -23435,6 +24477,16 @@
               }
             }
           },
+          "426": {
+            "description": "Client version is not supported by this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "429": {
             "headers": {
               "Retry-After": {
@@ -23483,6 +24535,17 @@
           "events:read"
         ],
         "parameters": [
+          {
+            "in": "header",
+            "name": "X-Keyzori-Client-Version",
+            "required": true,
+            "description": "SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG.",
+            "schema": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 64
+            }
+          },
           {
             "in": "header",
             "name": "Idempotency-Key",
@@ -23723,6 +24786,16 @@
               }
             }
           },
+          "426": {
+            "description": "Client version is not supported by this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "429": {
             "headers": {
               "Retry-After": {
@@ -23773,6 +24846,17 @@
         "parameters": [
           {
             "in": "header",
+            "name": "X-Keyzori-Client-Version",
+            "required": true,
+            "description": "SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG.",
+            "schema": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 64
+            }
+          },
+          {
+            "in": "header",
             "name": "Idempotency-Key",
             "required": false,
             "description": "Reuse only for retries of the same logical operation and identical input. Conflicting reuse is rejected; issuance/rotation never replay plaintext secrets.",
@@ -23805,6 +24889,17 @@
             "schema": {
               "type": "string",
               "format": "uuid"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Keyzori-Client-Version",
+            "required": true,
+            "description": "SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG.",
+            "schema": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 64
             }
           }
         ],
@@ -24087,6 +25182,16 @@
           },
           "415": {
             "description": "Request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "Client version is not supported by this server",
             "content": {
               "application/json": {
                 "schema": {
@@ -24493,6 +25598,16 @@
               }
             }
           },
+          "426": {
+            "description": "Client version is not supported by this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "429": {
             "headers": {
               "Retry-After": {
@@ -24541,6 +25656,17 @@
           "events:read"
         ],
         "parameters": [
+          {
+            "in": "header",
+            "name": "X-Keyzori-Client-Version",
+            "required": true,
+            "description": "SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG.",
+            "schema": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 64
+            }
+          },
           {
             "in": "header",
             "name": "Idempotency-Key",
@@ -24905,6 +26031,16 @@
               }
             }
           },
+          "426": {
+            "description": "Client version is not supported by this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "429": {
             "headers": {
               "Retry-After": {
@@ -24953,6 +26089,17 @@
           "events:read"
         ],
         "parameters": [
+          {
+            "in": "header",
+            "name": "X-Keyzori-Client-Version",
+            "required": true,
+            "description": "SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG.",
+            "schema": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 64
+            }
+          },
           {
             "in": "header",
             "name": "Idempotency-Key",
@@ -25065,6 +26212,17 @@
                 "failed",
                 "cancelled"
               ]
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Keyzori-Client-Version",
+            "required": true,
+            "description": "SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG.",
+            "schema": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 64
             }
           }
         ],
@@ -25367,6 +26525,16 @@
               }
             }
           },
+          "426": {
+            "description": "Client version is not supported by this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "429": {
             "headers": {
               "Retry-After": {
@@ -25435,6 +26603,17 @@
             "schema": {
               "type": "string",
               "format": "uuid"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Keyzori-Client-Version",
+            "required": true,
+            "description": "SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG.",
+            "schema": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 64
             }
           }
         ],
@@ -25734,6 +26913,16 @@
               }
             }
           },
+          "426": {
+            "description": "Client version is not supported by this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "429": {
             "headers": {
               "Retry-After": {
@@ -26010,6 +27199,16 @@
               }
             }
           },
+          "426": {
+            "description": "Client version is not supported by this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "429": {
             "headers": {
               "Retry-After": {
@@ -26058,6 +27257,17 @@
           "events:read"
         ],
         "parameters": [
+          {
+            "in": "header",
+            "name": "X-Keyzori-Client-Version",
+            "required": true,
+            "description": "SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG.",
+            "schema": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 64
+            }
+          },
           {
             "in": "header",
             "name": "Idempotency-Key",
@@ -26292,6 +27502,16 @@
               }
             }
           },
+          "426": {
+            "description": "Client version is not supported by this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "429": {
             "headers": {
               "Retry-After": {
@@ -26340,6 +27560,17 @@
           "events:read"
         ],
         "parameters": [
+          {
+            "in": "header",
+            "name": "X-Keyzori-Client-Version",
+            "required": true,
+            "description": "SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG.",
+            "schema": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 64
+            }
+          },
           {
             "in": "header",
             "name": "Idempotency-Key",
@@ -26702,6 +27933,16 @@
               }
             }
           },
+          "426": {
+            "description": "Client version is not supported by this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "429": {
             "headers": {
               "Retry-After": {
@@ -26750,6 +27991,17 @@
           "events:read"
         ],
         "parameters": [
+          {
+            "in": "header",
+            "name": "X-Keyzori-Client-Version",
+            "required": true,
+            "description": "SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG.",
+            "schema": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 64
+            }
+          },
           {
             "in": "header",
             "name": "Idempotency-Key",
@@ -27112,6 +28364,16 @@
               }
             }
           },
+          "426": {
+            "description": "Client version is not supported by this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "429": {
             "headers": {
               "Retry-After": {
@@ -27160,6 +28422,17 @@
           "events:read"
         ],
         "parameters": [
+          {
+            "in": "header",
+            "name": "X-Keyzori-Client-Version",
+            "required": true,
+            "description": "SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG.",
+            "schema": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 64
+            }
+          },
           {
             "in": "header",
             "name": "Idempotency-Key",
@@ -27276,6 +28549,16 @@
           },
           "415": {
             "description": "Request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "Client version is not supported by this server",
             "content": {
               "application/json": {
                 "schema": {
@@ -27547,6 +28830,8 @@
                   "BULK_OPERATION_FAILED",
                   "PAYLOAD_TOO_LARGE",
                   "UNSUPPORTED_MEDIA_TYPE",
+                  "CLIENT_VERSION_REQUIRED",
+                  "CLIENT_VERSION_UNSUPPORTED",
                   "RATE_LIMITED",
                   "SERVICE_UNAVAILABLE",
                   "INTERNAL_ERROR"

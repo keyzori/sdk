@@ -2,11 +2,13 @@ name: Sync OpenAPI
 on:
   repository_dispatch:
     types: [server-release]
+  schedule:
+    - cron: "17 */6 * * *"
   workflow_dispatch:
     inputs:
       tag:
-        description: Keyzori server release tag to synchronise (for example v3.0.0-beta.4)
-        required: true
+        description: Optional Keyzori server release tag to synchronise (defaults to latest published v3 release)
+        required: false
         type: string
 permissions:
   contents: read
@@ -24,24 +26,6 @@ jobs:
     env:
       HUSKY: "0"
     steps:
-      - name: Validate release tag and token
-        id: target
-        env:
-          DISPATCH_TAG: ${{ github.event.client_payload.tag }}
-          INPUT_TAG: ${{ inputs.tag }}
-          RELEASE_TOKEN: ${{ secrets.RELEASE_TOKEN }}
-        run: |
-          TARGET_TAG="${INPUT_TAG:-$DISPATCH_TAG}"
-          if ! [[ "$TARGET_TAG" =~ ^v3\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
-            echo "Invalid v3 release tag: $TARGET_TAG" >&2
-            exit 1
-          fi
-          if [ -z "$RELEASE_TOKEN" ]; then
-            echo "Configure RELEASE_TOKEN to push OpenAPI sync pull requests." >&2
-            exit 1
-          fi
-          printf 'tag=%s\n' "$TARGET_TAG" >> "$GITHUB_OUTPUT"
-          printf 'branch=chore/sync-openapi-%s\n' "$TARGET_TAG" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: main
@@ -50,35 +34,63 @@ jobs:
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version: "24"
+      - name: Resolve and validate release tag and token
+        id: target
+        env:
+          DISPATCH_TAG: ${{ github.event.client_payload.tag }}
+          INPUT_TAG: ${{ inputs.tag }}
+          GITHUB_TOKEN: ${{ github.token }}
+          RELEASE_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+        run: |
+          if [ -z "$RELEASE_TOKEN" ]; then
+            echo "Configure RELEASE_TOKEN to push OpenAPI sync pull requests." >&2
+            exit 1
+          fi
+          TARGET_TAG="${INPUT_TAG:-$DISPATCH_TAG}"
+          if [ -z "$TARGET_TAG" ]; then
+            TARGET_TAG="$(bun scripts/verify-server-parity.ts --print-latest-tag)"
+          fi
+          if ! [[ "$TARGET_TAG" =~ ^v3\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "Invalid v3 release tag: $TARGET_TAG" >&2
+            exit 1
+          fi
+          printf 'tag=%s\n' "$TARGET_TAG" >> "$GITHUB_OUTPUT"
+          printf 'branch=chore/sync-openapi-%s\n' "$TARGET_TAG" >> "$GITHUB_OUTPUT"
       - run: bun install --frozen-lockfile
       - run: bun install --frozen-lockfile --cwd tooling
-      - name: Synchronise OpenAPI snapshot and regenerate declarations
+      - name: Synchronise OpenAPI snapshot, SDK version, and declarations
         env:
+          GITHUB_TOKEN: ${{ github.token }}
           TARGET_TAG: ${{ steps.target.outputs.tag }}
         run: bun run spec:sync --tag "$TARGET_TAG"
       - name: Verify SDK after OpenAPI sync
         run: bun run check
-      - name: Commit and push branch when OpenAPI snapshot changed
+      - name: Verify lockstep server version parity
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: bun scripts/verify-server-parity.ts
+      - name: Commit and push branch when version or OpenAPI snapshot changed
         id: changes
         env:
           TARGET_TAG: ${{ steps.target.outputs.tag }}
           SYNC_BRANCH: ${{ steps.target.outputs.branch }}
           RELEASE_TOKEN: ${{ secrets.RELEASE_TOKEN }}
         run: |
-          if [ -z "$(git status --porcelain -- openapi/ src/types/generated/http.d.ts)" ]; then
+          if [ -z "$(git status --porcelain -- package.json src/version.ts openapi/ src/types/generated/http.d.ts)" ]; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
-            echo "OpenAPI snapshot is already up to date for $TARGET_TAG."
+            echo "SDK version and OpenAPI snapshot are already up to date for $TARGET_TAG."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -B "$SYNC_BRANCH"
-          git add openapi/openapi.json openapi/source.json src/types/generated/http.d.ts
-          git commit -m "chore(openapi): synchronise ${TARGET_TAG}"
+          git add package.json src/version.ts openapi/openapi.json openapi/source.json src/types/generated/http.d.ts
+          git commit -m "chore(release): synchronise keyzori ${TARGET_TAG}"
           AUTH_HEADER="$(printf 'x-access-token:%s' "$RELEASE_TOKEN" | base64 | tr -d '\n')"
           git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic ${AUTH_HEADER}" push --force-with-lease origin "HEAD:refs/heads/${SYNC_BRANCH}"
           echo "changed=true" >> "$GITHUB_OUTPUT"
       - name: Open or update pull request
+        id: pr
         if: steps.changes.outputs.changed == 'true'
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
@@ -90,12 +102,12 @@ jobs:
             const { owner, repo } = context.repo;
             const tag = process.env.TARGET_TAG;
             const branch = process.env.SYNC_BRANCH;
-            const title = `chore(openapi): synchronise ${tag}`;
+            const title = `chore(release): synchronise keyzori ${tag}`;
             const body = [
-              `Synchronises \`openapi/openapi.json\`, \`openapi/source.json\`, and \`src/types/generated/http.d.ts\` from \`keyzori/Keyzori@${tag}\`.`,
+              `Synchronises \`package.json\`, \`src/version.ts\`, \`openapi/openapi.json\`, \`openapi/source.json\`, and \`src/types/generated/http.d.ts\` to match published \`keyzori/Keyzori@${tag}\`.`,
               '',
-              '- Verified `openapi.json` SHA-256 against the published `SHA256SUMS` asset.',
-              '- Ran `bun run check` (typecheck, lint, format, spec determinism, unit tests, build, and packed consumer verification).',
+              '- Verified `keyzori/Keyzori` release is published (`draft: false`) and matched `openapi.json` SHA-256 against `SHA256SUMS`.',
+              '- Ran `bun run check` and `bun scripts/verify-server-parity.ts`.',
             ].join('\n');
 
             const { data: existing } = await github.rest.pulls.list({
@@ -114,6 +126,7 @@ jobs:
                 title,
                 body,
               });
+              core.setOutput('number', String(existing[0].number));
               core.info(`Updated pull request #${existing[0].number}`);
             } else {
               const { data: pr } = await github.rest.pulls.create({
@@ -124,5 +137,13 @@ jobs:
                 base: 'main',
                 body,
               });
+              core.setOutput('number', String(pr.number));
               core.info(`Created pull request #${pr.number}`);
             }
+      - name: Enable squash auto-merge
+        if: steps.changes.outputs.changed == 'true' && steps.pr.outputs.number != ''
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ steps.pr.outputs.number }}
+        run: gh pr merge "$PR_NUMBER" --auto --squash

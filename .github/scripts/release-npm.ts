@@ -407,10 +407,9 @@ function formatTrustedPublisherHint(tag: string, repo: string): string {
 		"### npm Publication Action Required",
 		"",
 		`Publishing \`${sdkPackageName}\` via npm OIDC trusted publishing failed for \`${tag}\`.`,
-		"If `keyzori/sdk` is not yet linked as a trusted publisher on npmjs.com:",
+		`Configure npmjs.com Trusted Publisher for package \`${sdkPackageName}\` -> GitHub \`${repo}\`, workflow \`release.yml\`, then dispatch Release Please with \`recover-npm-tag=${tag}\`.`,
 		"",
-		`1. Open package settings for \`${sdkPackageName}\` on npmjs.com and add a GitHub Actions trusted publisher for repository \`${repo}\` and workflow \`release.yml\`.`,
-		`2. Re-run npm publication without creating a new tag: \`gh workflow run release.yml -R ${repo} -f recover-npm-tag=${tag}\`.`,
+		`CLI recovery command: \`gh workflow run release.yml -R ${repo} -f recover-npm-tag=${tag}\`.`,
 		"",
 	].join("\n");
 }

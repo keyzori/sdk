@@ -5,19 +5,20 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 
 export const serverRepository = "keyzori/Keyzori";
-export const v3TagPattern = /^v3\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
+export const v3TagPattern = /^v(3\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)$/;
 const sha256Pattern = /^[a-f0-9]{64}$/;
 
 export type OpenApiSourceManifest = {
 	repository: "keyzori/Keyzori";
 	tag: string;
 	sha256: string;
-	bootstrap?: true;
 };
 
 const scriptDir = resolve(import.meta.dir);
 const root = resolve(scriptDir, "..");
 const toolingDir = resolve(root, "tooling");
+const packageJsonPath = resolve(root, "package.json");
+const versionPath = resolve(root, "src/version.ts");
 const openapiDir = resolve(root, "openapi");
 const openapiPath = resolve(openapiDir, "openapi.json");
 const sourcePath = resolve(openapiDir, "source.json");
@@ -68,6 +69,25 @@ export function verifyOpenApiSha256(
 	return actual;
 }
 
+export function extractOpenApiInfoVersion(openapiBytes: Uint8Array): string {
+	const parsed: unknown = JSON.parse(new TextDecoder().decode(openapiBytes));
+	assert.ok(
+		parsed !== null && typeof parsed === "object" && !Array.isArray(parsed),
+		"openapi/openapi.json must contain a JSON object",
+	);
+	const info = (parsed as Record<string, unknown>).info;
+	assert.ok(
+		info !== null && typeof info === "object" && !Array.isArray(info),
+		"openapi/openapi.json must contain an info object",
+	);
+	const version = (info as Record<string, unknown>).version;
+	assert.ok(
+		typeof version === "string" && version.length > 0,
+		"openapi/openapi.json info.version must be a non-empty string",
+	);
+	return version;
+}
+
 export function validateSourceManifest(
 	source: unknown,
 	actualSha256: string,
@@ -87,6 +107,11 @@ export function validateSourceManifest(
 		undefined,
 		`Unexpected source field in openapi/source.json: ${String(record.source)}`,
 	);
+	if (record.bootstrap !== undefined) {
+		throw new Error(
+			"Refusing bootstrap OpenAPI source in openapi/source.json; synchronise from a published keyzori/Keyzori release tag",
+		);
+	}
 	assert.equal(
 		record.repository,
 		serverRepository,
@@ -105,19 +130,99 @@ export function validateSourceManifest(
 		record.sha256,
 		`openapi/openapi.json SHA-256 mismatch: expected ${record.sha256}, got ${actualSha256}`,
 	);
-	if (record.bootstrap !== undefined) {
-		assert.equal(
-			record.bootstrap,
-			true,
-			"openapi/source.json bootstrap flag must be true when present",
-		);
-	}
 	return {
 		repository: serverRepository,
 		tag: record.tag,
 		sha256: record.sha256,
-		...(record.bootstrap === true ? { bootstrap: true } : {}),
 	};
+}
+
+export function formatVersionModule(version: string): string {
+	return `export const SDK_VERSION = ${JSON.stringify(version)};\n`;
+}
+
+export function parseSdkVersionSource(source: string): string {
+	const match = /^export const SDK_VERSION = "([^"]+)";\s*$/.exec(
+		source.trim(),
+	);
+	assert.ok(
+		match?.[1],
+		'src/version.ts must export `export const SDK_VERSION = "<version>";`',
+	);
+	return match[1];
+}
+
+export function validateOfflineVersionParity(input: {
+	packageVersion: unknown;
+	sdkVersion: string;
+	sourceTag: string;
+	openapiInfoVersion: string;
+}): string {
+	assert.ok(
+		typeof input.packageVersion === "string" && input.packageVersion.length > 0,
+		"package.json version must be a non-empty string",
+	);
+	assert.equal(
+		input.sdkVersion,
+		input.packageVersion,
+		`Lockstep version mismatch: src/version.ts SDK_VERSION ${input.sdkVersion} does not match package.json version ${input.packageVersion}`,
+	);
+	const expectedTag = `v${input.packageVersion}`;
+	assert.equal(
+		input.sourceTag,
+		expectedTag,
+		`Lockstep version mismatch: openapi/source.json tag ${input.sourceTag} does not match package.json version ${input.packageVersion}`,
+	);
+	assert.equal(
+		input.openapiInfoVersion,
+		input.packageVersion,
+		`Lockstep version mismatch: openapi.json info.version ${input.openapiInfoVersion} does not match package.json version ${input.packageVersion}`,
+	);
+	return input.packageVersion;
+}
+
+export async function verifyPublishedServerRelease(input: {
+	tag: string;
+	fetchFn?: typeof fetch;
+	githubToken?: string;
+	apiUrl?: string;
+}): Promise<{ tag: string; version: string }> {
+	const match = v3TagPattern.exec(input.tag);
+	assert.ok(match?.[1], `Invalid v3 release tag: ${input.tag}`);
+	const fetchImpl = input.fetchFn ?? fetch;
+	const apiUrl = (input.apiUrl ?? "https://api.github.com").replace(/\/$/, "");
+	const headers: Record<string, string> = {
+		Accept: "application/vnd.github+json",
+		"User-Agent": "keyzori-sdk-sync",
+	};
+	if (input.githubToken) {
+		headers.Authorization = `Bearer ${input.githubToken}`;
+	}
+	const response = await fetchImpl(
+		`${apiUrl}/repos/${serverRepository}/releases/tags/${encodeURIComponent(input.tag)}`,
+		{ headers },
+	);
+	assert.ok(
+		response.ok,
+		`Published server release ${serverRepository}@${input.tag} not found (HTTP ${response.status})`,
+	);
+	const release: unknown = await response.json();
+	assert.ok(
+		release !== null && typeof release === "object" && !Array.isArray(release),
+		"Invalid GitHub release payload",
+	);
+	const record = release as Record<string, unknown>;
+	assert.equal(
+		record.tag_name,
+		input.tag,
+		`Server release tag mismatch: expected ${input.tag}, got ${String(record.tag_name)}`,
+	);
+	assert.equal(
+		record.draft,
+		false,
+		`Refusing draft server release ${serverRepository}@${input.tag}`,
+	);
+	return { tag: input.tag, version: match[1] };
 }
 
 /** Rewrite cyclic MetadataValue indexed accesses so generated types stay portable under strict TypeScript. */
@@ -198,7 +303,13 @@ async function generatePortableDeclarations(
 }
 
 async function syncFromTag(tag: string): Promise<void> {
-	assert.match(tag, v3TagPattern, `Invalid v3 release tag: ${tag}`);
+	const token = Bun.env.GH_TOKEN || Bun.env.GITHUB_TOKEN;
+	const { version } = await verifyPublishedServerRelease({
+		tag,
+		githubToken: token,
+		apiUrl: Bun.env.GITHUB_API_URL,
+	});
+
 	const baseUrl = `https://github.com/${serverRepository}/releases/download/${encodeURIComponent(tag)}`;
 	const [specRes, sumsRes] = await Promise.all([
 		fetch(`${baseUrl}/openapi.json`, {
@@ -220,9 +331,23 @@ async function syncFromTag(tag: string): Promise<void> {
 	const specBytes = new Uint8Array(await specRes.arrayBuffer());
 	const sumsText = await sumsRes.text();
 	const digest = verifyOpenApiSha256(specBytes, sumsText);
+	const infoVersion = extractOpenApiInfoVersion(specBytes);
+	assert.equal(
+		infoVersion,
+		version,
+		`Downloaded openapi.json info.version (${infoVersion}) does not match release tag ${tag}`,
+	);
+
+	const pkg = (await Bun.file(packageJsonPath).json()) as Record<
+		string,
+		unknown
+	>;
+	pkg.version = version;
 
 	await mkdir(openapiDir, { recursive: true });
 	await mkdir(dirname(generatedPath), { recursive: true });
+	await Bun.write(packageJsonPath, `${JSON.stringify(pkg, null, "\t")}\n`);
+	await Bun.write(versionPath, formatVersionModule(version));
 	await Bun.write(openapiPath, specBytes);
 	await Bun.write(
 		sourcePath,
@@ -238,9 +363,20 @@ async function syncFromTag(tag: string): Promise<void> {
 	);
 
 	await generatePortableDeclarations(openapiPath, generatedPath);
-	await run([bunBin, "fmt", "--no-script", generatedPath, sourcePath], root);
+	await run(
+		[
+			bunBin,
+			"fmt",
+			"--no-script",
+			packageJsonPath,
+			versionPath,
+			generatedPath,
+			sourcePath,
+		],
+		root,
+	);
 	console.log(
-		`Synchronised OpenAPI specification from ${serverRepository}@${tag} (${digest})`,
+		`Synchronised OpenAPI specification and SDK version ${version} from ${serverRepository}@${tag} (${digest})`,
 	);
 }
 
@@ -280,10 +416,14 @@ async function syncFromLocal(rawPath?: string): Promise<void> {
 }
 
 async function checkSpec(): Promise<void> {
+	const pkgFile = Bun.file(packageJsonPath);
+	const verFile = Bun.file(versionPath);
 	const specFile = Bun.file(openapiPath);
 	const srcFile = Bun.file(sourcePath);
 	const committedFile = Bun.file(generatedPath);
 
+	assert.ok(await pkgFile.exists(), "Missing package.json");
+	assert.ok(await verFile.exists(), "Missing src/version.ts");
 	assert.ok(await specFile.exists(), "Missing openapi/openapi.json");
 	assert.ok(await srcFile.exists(), "Missing openapi/source.json");
 	assert.ok(
@@ -291,10 +431,19 @@ async function checkSpec(): Promise<void> {
 		"Missing src/types/generated/http.d.ts",
 	);
 
+	const pkgJson = (await pkgFile.json()) as Record<string, unknown>;
+	const sdkVersion = parseSdkVersionSource(await verFile.text());
 	const specBytes = await specFile.bytes();
 	const actualSha256 = sha256Hex(specBytes);
 	const sourceJson: unknown = await srcFile.json();
 	const manifest = validateSourceManifest(sourceJson, actualSha256);
+	const openapiInfoVersion = extractOpenApiInfoVersion(specBytes);
+	validateOfflineVersionParity({
+		packageVersion: pkgJson.version,
+		sdkVersion,
+		sourceTag: manifest.tag,
+		openapiInfoVersion,
+	});
 
 	const tempDir = await mkdtemp(join(tmpdir(), "keyzori-spec-check-"));
 	try {
