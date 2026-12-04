@@ -1,0 +1,13 @@
+import { KeyzoriClient } from "keyzori";
+
+const client = new KeyzoriClient({
+	baseUrl: "http://127.0.0.1:6284",
+	apiKey: "kz_test_key",
+});
+
+// Numeric usage amount must fail type checking; decimal strings are required.
+void client.consume({
+	licenseId: "22222222-2222-4222-8222-222222222222",
+	usage: { exports: 1 },
+	idempotencyKey: "job-1",
+});

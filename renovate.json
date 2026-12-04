@@ -1,0 +1,19 @@
+{
+	"$schema": "https://docs.renovatebot.com/renovate-schema.json",
+	"extends": ["github>keyzori/Keyzori//.github/renovate/shared"],
+	"enabledManagers": ["bun", "bun-version", "github-actions"],
+	"ignorePaths": [
+		"**/node_modules/**",
+		".cache/**",
+		"dist/**",
+		"tests/consumer/**"
+	],
+	"packageRules": [
+		{
+			"description": "Keep OpenAPI generator tooling on TypeScript 5.x until openapi-typescript supports TypeScript 6+",
+			"matchFileNames": ["tooling/package.json"],
+			"matchPackageNames": ["typescript"],
+			"allowedVersions": "<6.0.0"
+		}
+	]
+}

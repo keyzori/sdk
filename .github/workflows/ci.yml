@@ -1,0 +1,55 @@
+name: SDK
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: sdk-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  required:
+    name: Required checks
+    needs: [workflows, verify]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Require workflow and SDK verification checks
+        env:
+          WORKFLOW_RESULT: ${{ needs.workflows.result }}
+          VERIFY_RESULT: ${{ needs.verify.result }}
+        run: |
+          test "$WORKFLOW_RESULT" = success
+          test "$VERIFY_RESULT" = success
+
+  workflows:
+    name: Workflow checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check workflows with actionlint 1.7.12
+        run: docker run --rm --volume "$PWD:/repo:ro" --workdir /repo rhysd/actionlint@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667 -color
+
+  verify:
+    name: Verify SDK
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      HUSKY: "0"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-bun
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: "24"
+      - run: bun install --frozen-lockfile
+      - run: bun install --frozen-lockfile --cwd tooling
+      - run: bun run check

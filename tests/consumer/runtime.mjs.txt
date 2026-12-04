@@ -1,0 +1,82 @@
+import assert from "node:assert/strict";
+import { createServer } from "node:http";
+import * as sdk from "keyzori";
+import { KeyzoriClient } from "keyzori";
+
+const keyzoriUrl = process.env.KZ_FIXTURE_URL;
+assert.ok(keyzoriUrl, "Missing KZ_FIXTURE_URL");
+
+assert.deepEqual(Object.keys(sdk), ["KeyzoriClient"]);
+
+const client = new KeyzoriClient({
+	baseUrl: keyzoriUrl,
+	apiKey: "kz_consumer_backend_key",
+});
+
+const valid = await client.validate("lic_valid");
+assert.deepEqual(valid, { valid: true, code: "VALID" });
+assert.deepEqual(Object.keys(valid), ["valid", "code"]);
+
+const denied = await client.validate("lic_expired");
+assert.deepEqual(denied, { valid: false, code: "LICENSE_EXPIRED" });
+
+const idempotencyKey = `job-runtime-${process.versions.bun ? "bun" : "node"}`;
+
+const first = await client.consume({
+	licenseId: "22222222-2222-4222-8222-222222222222",
+	usage: { exports: "1" },
+	idempotencyKey,
+});
+assert.equal(first.replayed, false);
+assert.equal(first.entries[0]?.delta, "1");
+
+const replay = await client.consume({
+	licenseId: "22222222-2222-4222-8222-222222222222",
+	usage: { exports: "1" },
+	idempotencyKey,
+});
+assert.equal(replay.id, first.id);
+assert.equal(replay.replayed, true);
+
+await assert.rejects(
+	() => client.validate("lic_unauthorized"),
+	(err) =>
+		err instanceof Error &&
+		err.code === "UNAUTHORIZED" &&
+		err.status === 401 &&
+		err.retryable === false &&
+		err.requestId === "req_auth_fail",
+);
+
+// Small product HTTP handler owning one KeyzoriClient and exposing only { valid, code }.
+const productServer = createServer(async (req, res) => {
+	if (req.method !== "POST" || req.url !== "/check") {
+		res.writeHead(404).end();
+		return;
+	}
+	const chunks = [];
+	for await (const chunk of req) chunks.push(chunk);
+	const body = JSON.parse(Buffer.concat(chunks).toString("utf8"));
+	const decision = await client.validate(body.licence);
+	res.writeHead(200, { "Content-Type": "application/json" });
+	res.end(JSON.stringify(decision));
+});
+
+await new Promise((resolve) => productServer.listen(0, "127.0.0.1", resolve));
+try {
+	const address = productServer.address();
+	assert.ok(address && typeof address === "object");
+	const response = await fetch(`http://127.0.0.1:${address.port}/check`, {
+		method: "POST",
+		headers: { "Content-Type": "application/json" },
+		body: JSON.stringify({ licence: "lic_valid" }),
+	});
+	assert.equal(response.status, 200);
+	const result = await response.json();
+	assert.deepEqual(result, { valid: true, code: "VALID" });
+	assert.deepEqual(Object.keys(result), ["valid", "code"]);
+} finally {
+	await new Promise((resolve) => productServer.close(resolve));
+}
+
+console.log(`Runtime check passed on ${process.versions.bun ? "Bun" : "Node"}`);

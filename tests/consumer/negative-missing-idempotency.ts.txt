@@ -1,0 +1,12 @@
+import { KeyzoriClient } from "keyzori";
+
+const client = new KeyzoriClient({
+	baseUrl: "http://127.0.0.1:6284",
+	apiKey: "kz_test_key",
+});
+
+// Missing idempotencyKey must fail type checking.
+void client.consume({
+	licenseId: "22222222-2222-4222-8222-222222222222",
+	usage: { exports: "1" },
+});

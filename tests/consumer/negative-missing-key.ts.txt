@@ -1,0 +1,6 @@
+import { KeyzoriClient } from "keyzori";
+
+// Missing required apiKey must fail type checking.
+new KeyzoriClient({
+	baseUrl: "http://127.0.0.1:6284",
+});

@@ -1,0 +1,71 @@
+export const errors = {
+	INVALID_REQUEST: [400, "Request validation failed"],
+	USER_ID_REQUIRED: [400, "User ID is required"],
+	GROUP_ID_REQUIRED: [400, "Group ID is required"],
+	HARDWARE_ID_REQUIRED: [400, "Hardware ID is required"],
+	INVALID_USAGE_METER: [400, "Usage meter is invalid"],
+	IDEMPOTENCY_KEY_REUSED: [
+		409,
+		"Idempotency key was used for a different request",
+	],
+	UNAUTHORIZED: [401, "Authentication is required"],
+	FORBIDDEN: [403, "Access is forbidden"],
+	NOT_FOUND: [404, "Resource was not found"],
+	CONFLICT: [409, "Operation conflicts with current state"],
+	CURSOR_EXPIRED: [410, "Event cursor is no longer available; resynchronize"],
+	SECRET_ALREADY_ISSUED: [409, "Credential was already issued"],
+	BULK_OPERATION_FAILED: [400, "Bulk operation failed"],
+	PAYLOAD_TOO_LARGE: [413, "Request body is too large"],
+	UNSUPPORTED_MEDIA_TYPE: [415, "Content-Type must be application/json"],
+	RATE_LIMITED: [429, "Rate limit exceeded"],
+	SERVICE_UNAVAILABLE: [503, "Required service is unavailable"],
+	INTERNAL_ERROR: [500, "Internal server error"],
+} as const;
+
+export type ErrorCode = keyof typeof errors;
+
+export type ResponsePageMeta = {
+	limit: number;
+	nextCursor: string | null;
+	hasMore: boolean;
+};
+
+export type ResponseOperationMeta = {
+	replayed: boolean;
+};
+
+export type ResponseMeta = {
+	requestId: string;
+	page?: ResponsePageMeta;
+	operation?: ResponseOperationMeta;
+};
+
+export type ApiErrorDetail = {
+	path: string;
+	message: string;
+};
+
+export type ApiErrorPayload = {
+	code: ErrorCode;
+	message: string;
+	retryable: boolean;
+	details?: ApiErrorDetail[];
+	resourceIds?: string[];
+};
+
+export type ApiResponse<T> =
+	| { ok: true; data: T; error: null; meta: ResponseMeta }
+	| {
+			ok: false;
+			data: null;
+			error: ApiErrorPayload;
+			meta: ResponseMeta;
+	  };
+
+export type KeyFormat = {
+	prefix: string;
+	separator: string;
+	groups: number;
+	length: number;
+	charset: "uppercase" | "lowercase" | "alphanumeric" | "hex";
+};
