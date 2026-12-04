@@ -23,9 +23,9 @@ const openapiPath = resolve(openapiDir, "openapi.json");
 const sourcePath = resolve(openapiDir, "source.json");
 const generatedPath = resolve(root, "src/types/generated/http.d.ts");
 const bunBin = process.execPath;
-const bunxBin = join(
-	dirname(process.execPath),
-	process.platform === "win32" ? "bunx.exe" : "bunx",
+const openapiTypescriptCli = resolve(
+	toolingDir,
+	"node_modules/openapi-typescript/bin/cli.js",
 );
 
 export function sha256Hex(bytes: Uint8Array): string {
@@ -183,10 +183,8 @@ async function generatePortableDeclarations(
 	await ensureToolingInstalled();
 	await run(
 		[
-			bunxBin,
-			"--bun",
-			"--no-install",
-			"openapi-typescript",
+			bunBin,
+			openapiTypescriptCli,
 			inputSpecPath,
 			"-o",
 			outputDtsPath,
