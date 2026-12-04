@@ -227,10 +227,28 @@ async function main() {
 	const consumerDir = await mkdtemp(join(tmpdir(), "keyzori-consumer-"));
 
 	const seenConsumeKeys = new Set<string>();
+	let verifiedClientVersionHeaders = 0;
 	const fixtureServer = Bun.serve({
 		hostname: "127.0.0.1",
 		port: 0,
 		async fetch(req) {
+			const clientVersion = req.headers.get("x-keyzori-client-version");
+			if (clientVersion !== rootManifest.version) {
+				return Response.json(
+					{
+						ok: false,
+						data: null,
+						error: {
+							code: "CLIENT_VERSION_UNSUPPORTED",
+							message: "Client version is not supported by this server",
+							retryable: false,
+						},
+						meta: { requestId: "req_ver_fail" },
+					},
+					{ status: 426 },
+				);
+			}
+			verifiedClientVersionHeaders++;
 			const url = new URL(req.url);
 			const body = (await req.json()) as Record<string, unknown>;
 			if (url.pathname === "/validate") {
@@ -460,8 +478,13 @@ async function main() {
 			env: { KZ_FIXTURE_URL: fixtureUrl },
 		});
 
+		assert.ok(
+			verifiedClientVersionHeaders >= 10,
+			`Expected at least 10 verified X-Keyzori-Client-Version headers across Bun and Node runs, got ${verifiedClientVersionHeaders}`,
+		);
+
 		console.log(
-			`Verified packed keyzori@${rootManifest.version} on Bun and Node ${nodeVersion.stdout.trim()}`,
+			`Verified packed keyzori@${rootManifest.version} on Bun and Node ${nodeVersion.stdout.trim()} (${verifiedClientVersionHeaders} X-Keyzori-Client-Version headers verified)`,
 		);
 	} finally {
 		fixtureServer.stop(true);

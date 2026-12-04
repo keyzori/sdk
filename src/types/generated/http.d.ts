@@ -903,6 +903,8 @@ export interface components {
 					| "BULK_OPERATION_FAILED"
 					| "PAYLOAD_TOO_LARGE"
 					| "UNSUPPORTED_MEDIA_TYPE"
+					| "CLIENT_VERSION_REQUIRED"
+					| "CLIENT_VERSION_UNSUPPORTED"
 					| "RATE_LIMITED"
 					| "SERVICE_UNAVAILABLE"
 					| "INTERNAL_ERROR";
@@ -3707,6 +3709,15 @@ export interface operations {
 					"application/json": components["schemas"]["ApiError"];
 				};
 			};
+			/** @description Client version is not supported by this server */
+			426: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": components["schemas"]["ApiError"];
+				};
+			};
 			/** @description Rate limited; Retry-After identifies the retry delay */
 			429: {
 				headers: {
@@ -3847,6 +3858,15 @@ export interface operations {
 			};
 			/** @description Request failed */
 			415: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": components["schemas"]["ApiError"];
+				};
+			};
+			/** @description Client version is not supported by this server */
+			426: {
 				headers: {
 					[name: string]: unknown;
 				};
@@ -4065,6 +4085,15 @@ export interface operations {
 					"application/json": components["schemas"]["ApiError"];
 				};
 			};
+			/** @description Client version is not supported by this server */
+			426: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": components["schemas"]["ApiError"];
+				};
+			};
 			/** @description Rate limited; Retry-After identifies the retry delay */
 			429: {
 				headers: {
@@ -4099,7 +4128,10 @@ export interface operations {
 	postValidate: {
 		parameters: {
 			query?: never;
-			header?: never;
+			header: {
+				/** @description SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG. */
+				"X-Keyzori-Client-Version": string;
+			};
 			path?: never;
 			cookie?: never;
 		};
@@ -4344,6 +4376,15 @@ export interface operations {
 					"application/json": components["schemas"]["ApiError"];
 				};
 			};
+			/** @description Client version is not supported by this server */
+			426: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": components["schemas"]["ApiError"];
+				};
+			};
 			/** @description Rate limited; Retry-After identifies the retry delay */
 			429: {
 				headers: {
@@ -4393,7 +4434,10 @@ export interface operations {
 				userId?: string;
 				groupId?: string;
 			};
-			header?: never;
+			header: {
+				/** @description SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG. */
+				"X-Keyzori-Client-Version": string;
+			};
 			path?: never;
 			cookie?: never;
 		};
@@ -4511,6 +4555,15 @@ export interface operations {
 					"application/json": components["schemas"]["ApiError"];
 				};
 			};
+			/** @description Client version is not supported by this server */
+			426: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": components["schemas"]["ApiError"];
+				};
+			};
 			/** @description Rate limited; Retry-After identifies the retry delay */
 			429: {
 				headers: {
@@ -4546,6 +4599,8 @@ export interface operations {
 		parameters: {
 			query?: never;
 			header: {
+				/** @description SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG. */
+				"X-Keyzori-Client-Version": string;
 				/** @description Reuse only for retries of the same logical operation and identical input. Conflicting reuse is rejected; issuance/rotation never replay plaintext secrets. */
 				"Idempotency-Key": string;
 			};
@@ -4821,6 +4876,15 @@ export interface operations {
 					"application/json": components["schemas"]["ApiError"];
 				};
 			};
+			/** @description Client version is not supported by this server */
+			426: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": components["schemas"]["ApiError"];
+				};
+			};
 			/** @description Rate limited; Retry-After identifies the retry delay */
 			429: {
 				headers: {
@@ -4855,7 +4919,9 @@ export interface operations {
 	deleteLicenses: {
 		parameters: {
 			query?: never;
-			header?: {
+			header: {
+				/** @description SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG. */
+				"X-Keyzori-Client-Version": string;
 				/** @description Reuse only for retries of the same logical operation and identical input. Conflicting reuse is rejected; issuance/rotation never replay plaintext secrets. */
 				"Idempotency-Key"?: string;
 			};
@@ -4974,6 +5040,15 @@ export interface operations {
 					"application/json": components["schemas"]["ApiError"];
 				};
 			};
+			/** @description Client version is not supported by this server */
+			426: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": components["schemas"]["ApiError"];
+				};
+			};
 			/** @description Rate limited; Retry-After identifies the retry delay */
 			429: {
 				headers: {
@@ -5008,7 +5083,9 @@ export interface operations {
 	patchLicenses: {
 		parameters: {
 			query?: never;
-			header?: {
+			header: {
+				/** @description SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG. */
+				"X-Keyzori-Client-Version": string;
 				/** @description Reuse only for retries of the same logical operation and identical input. Conflicting reuse is rejected; issuance/rotation never replay plaintext secrets. */
 				"Idempotency-Key"?: string;
 			};
@@ -5169,6 +5246,15 @@ export interface operations {
 					"application/json": components["schemas"]["ApiError"];
 				};
 			};
+			/** @description Client version is not supported by this server */
+			426: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": components["schemas"]["ApiError"];
+				};
+			};
 			/** @description Rate limited; Retry-After identifies the retry delay */
 			429: {
 				headers: {
@@ -5203,7 +5289,10 @@ export interface operations {
 	getLicensesById: {
 		parameters: {
 			query?: never;
-			header?: never;
+			header: {
+				/** @description SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG. */
+				"X-Keyzori-Client-Version": string;
+			};
 			path: {
 				id: string;
 			};
@@ -5423,6 +5512,15 @@ export interface operations {
 					"application/json": components["schemas"]["ApiError"];
 				};
 			};
+			/** @description Client version is not supported by this server */
+			426: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": components["schemas"]["ApiError"];
+				};
+			};
 			/** @description Rate limited; Retry-After identifies the retry delay */
 			429: {
 				headers: {
@@ -5457,7 +5555,9 @@ export interface operations {
 	postLicensesEnable: {
 		parameters: {
 			query?: never;
-			header?: {
+			header: {
+				/** @description SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG. */
+				"X-Keyzori-Client-Version": string;
 				/** @description Reuse only for retries of the same logical operation and identical input. Conflicting reuse is rejected; issuance/rotation never replay plaintext secrets. */
 				"Idempotency-Key"?: string;
 			};
@@ -5567,6 +5667,15 @@ export interface operations {
 			};
 			/** @description Request failed */
 			415: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": components["schemas"]["ApiError"];
+				};
+			};
+			/** @description Client version is not supported by this server */
+			426: {
 				headers: {
 					[name: string]: unknown;
 				};
@@ -5608,7 +5717,9 @@ export interface operations {
 	postLicensesDisable: {
 		parameters: {
 			query?: never;
-			header?: {
+			header: {
+				/** @description SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG. */
+				"X-Keyzori-Client-Version": string;
 				/** @description Reuse only for retries of the same logical operation and identical input. Conflicting reuse is rejected; issuance/rotation never replay plaintext secrets. */
 				"Idempotency-Key"?: string;
 			};
@@ -5718,6 +5829,15 @@ export interface operations {
 			};
 			/** @description Request failed */
 			415: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": components["schemas"]["ApiError"];
+				};
+			};
+			/** @description Client version is not supported by this server */
+			426: {
 				headers: {
 					[name: string]: unknown;
 				};
@@ -5760,6 +5880,8 @@ export interface operations {
 		parameters: {
 			query?: never;
 			header: {
+				/** @description SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG. */
+				"X-Keyzori-Client-Version": string;
 				/** @description Reuse only for retries of the same logical operation and identical input. Conflicting reuse is rejected; issuance/rotation never replay plaintext secrets. */
 				"Idempotency-Key": string;
 			};
@@ -5878,6 +6000,15 @@ export interface operations {
 					"application/json": components["schemas"]["ApiError"];
 				};
 			};
+			/** @description Client version is not supported by this server */
+			426: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": components["schemas"]["ApiError"];
+				};
+			};
 			/** @description Rate limited; Retry-After identifies the retry delay */
 			429: {
 				headers: {
@@ -5912,7 +6043,9 @@ export interface operations {
 	postLicensesMetersAdjust: {
 		parameters: {
 			query?: never;
-			header?: {
+			header: {
+				/** @description SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG. */
+				"X-Keyzori-Client-Version": string;
 				/** @description Reuse only for retries of the same logical operation and identical input. Conflicting reuse is rejected; issuance/rotation never replay plaintext secrets. */
 				"Idempotency-Key"?: string;
 			};
@@ -6033,6 +6166,15 @@ export interface operations {
 					"application/json": components["schemas"]["ApiError"];
 				};
 			};
+			/** @description Client version is not supported by this server */
+			426: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": components["schemas"]["ApiError"];
+				};
+			};
 			/** @description Rate limited; Retry-After identifies the retry delay */
 			429: {
 				headers: {
@@ -6067,7 +6209,9 @@ export interface operations {
 	postLicensesHardwareRemove: {
 		parameters: {
 			query?: never;
-			header?: {
+			header: {
+				/** @description SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG. */
+				"X-Keyzori-Client-Version": string;
 				/** @description Reuse only for retries of the same logical operation and identical input. Conflicting reuse is rejected; issuance/rotation never replay plaintext secrets. */
 				"Idempotency-Key"?: string;
 			};
@@ -6185,6 +6329,15 @@ export interface operations {
 					"application/json": components["schemas"]["ApiError"];
 				};
 			};
+			/** @description Client version is not supported by this server */
+			426: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": components["schemas"]["ApiError"];
+				};
+			};
 			/** @description Rate limited; Retry-After identifies the retry delay */
 			429: {
 				headers: {
@@ -6219,7 +6372,9 @@ export interface operations {
 	postLicensesIpsRemove: {
 		parameters: {
 			query?: never;
-			header?: {
+			header: {
+				/** @description SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG. */
+				"X-Keyzori-Client-Version": string;
 				/** @description Reuse only for retries of the same logical operation and identical input. Conflicting reuse is rejected; issuance/rotation never replay plaintext secrets. */
 				"Idempotency-Key"?: string;
 			};
@@ -6337,6 +6492,15 @@ export interface operations {
 					"application/json": components["schemas"]["ApiError"];
 				};
 			};
+			/** @description Client version is not supported by this server */
+			426: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": components["schemas"]["ApiError"];
+				};
+			};
 			/** @description Rate limited; Retry-After identifies the retry delay */
 			429: {
 				headers: {
@@ -6372,6 +6536,8 @@ export interface operations {
 		parameters: {
 			query?: never;
 			header: {
+				/** @description SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG. */
+				"X-Keyzori-Client-Version": string;
 				/** @description Reuse only for retries of the same logical operation and identical input. Conflicting reuse is rejected; issuance/rotation never replay plaintext secrets. */
 				"Idempotency-Key": string;
 			};
@@ -6518,6 +6684,15 @@ export interface operations {
 					"application/json": components["schemas"]["ApiError"];
 				};
 			};
+			/** @description Client version is not supported by this server */
+			426: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": components["schemas"]["ApiError"];
+				};
+			};
 			/** @description Rate limited; Retry-After identifies the retry delay */
 			429: {
 				headers: {
@@ -6552,7 +6727,9 @@ export interface operations {
 	postLicensesHardwareRegister: {
 		parameters: {
 			query?: never;
-			header?: {
+			header: {
+				/** @description SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG. */
+				"X-Keyzori-Client-Version": string;
 				/** @description Reuse only for retries of the same logical operation and identical input. Conflicting reuse is rejected; issuance/rotation never replay plaintext secrets. */
 				"Idempotency-Key"?: string;
 			};
@@ -6670,6 +6847,15 @@ export interface operations {
 					"application/json": components["schemas"]["ApiError"];
 				};
 			};
+			/** @description Client version is not supported by this server */
+			426: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": components["schemas"]["ApiError"];
+				};
+			};
 			/** @description Rate limited; Retry-After identifies the retry delay */
 			429: {
 				headers: {
@@ -6704,7 +6890,9 @@ export interface operations {
 	postLicensesIpsRegister: {
 		parameters: {
 			query?: never;
-			header?: {
+			header: {
+				/** @description SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG. */
+				"X-Keyzori-Client-Version": string;
 				/** @description Reuse only for retries of the same logical operation and identical input. Conflicting reuse is rejected; issuance/rotation never replay plaintext secrets. */
 				"Idempotency-Key"?: string;
 			};
@@ -6822,6 +7010,15 @@ export interface operations {
 					"application/json": components["schemas"]["ApiError"];
 				};
 			};
+			/** @description Client version is not supported by this server */
+			426: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": components["schemas"]["ApiError"];
+				};
+			};
 			/** @description Rate limited; Retry-After identifies the retry delay */
 			429: {
 				headers: {
@@ -6859,6 +7056,8 @@ export interface operations {
 				licenseId: string;
 			};
 			header: {
+				/** @description SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG. */
+				"X-Keyzori-Client-Version": string;
 				/** @description Reuse only for retries of the same logical operation and identical input. Conflicting reuse is rejected; issuance/rotation never replay plaintext secrets. */
 				"Idempotency-Key": string;
 			};
@@ -6996,6 +7195,15 @@ export interface operations {
 					"application/json": components["schemas"]["ApiError"];
 				};
 			};
+			/** @description Client version is not supported by this server */
+			426: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": components["schemas"]["ApiError"];
+				};
+			};
 			/** @description Rate limited; Retry-After identifies the retry delay */
 			429: {
 				headers: {
@@ -7030,7 +7238,10 @@ export interface operations {
 	getUsageOperationsById: {
 		parameters: {
 			query?: never;
-			header?: never;
+			header: {
+				/** @description SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG. */
+				"X-Keyzori-Client-Version": string;
+			};
 			path: {
 				id: string;
 			};
@@ -7167,6 +7378,15 @@ export interface operations {
 					"application/json": components["schemas"]["ApiError"];
 				};
 			};
+			/** @description Client version is not supported by this server */
+			426: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": components["schemas"]["ApiError"];
+				};
+			};
 			/** @description Rate limited; Retry-After identifies the retry delay */
 			429: {
 				headers: {
@@ -7210,7 +7430,10 @@ export interface operations {
 				enabled?: boolean;
 				search?: string;
 			};
-			header?: never;
+			header: {
+				/** @description SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG. */
+				"X-Keyzori-Client-Version": string;
+			};
 			path?: never;
 			cookie?: never;
 		};
@@ -7329,6 +7552,15 @@ export interface operations {
 					"application/json": components["schemas"]["ApiError"];
 				};
 			};
+			/** @description Client version is not supported by this server */
+			426: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": components["schemas"]["ApiError"];
+				};
+			};
 			/** @description Rate limited; Retry-After identifies the retry delay */
 			429: {
 				headers: {
@@ -7363,7 +7595,9 @@ export interface operations {
 	postUsers: {
 		parameters: {
 			query?: never;
-			header?: {
+			header: {
+				/** @description SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG. */
+				"X-Keyzori-Client-Version": string;
 				/** @description Reuse only for retries of the same logical operation and identical input. Conflicting reuse is rejected; issuance/rotation never replay plaintext secrets. */
 				"Idempotency-Key"?: string;
 			};
@@ -7498,6 +7732,15 @@ export interface operations {
 					"application/json": components["schemas"]["ApiError"];
 				};
 			};
+			/** @description Client version is not supported by this server */
+			426: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": components["schemas"]["ApiError"];
+				};
+			};
 			/** @description Rate limited; Retry-After identifies the retry delay */
 			429: {
 				headers: {
@@ -7532,7 +7775,9 @@ export interface operations {
 	deleteUsers: {
 		parameters: {
 			query?: never;
-			header?: {
+			header: {
+				/** @description SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG. */
+				"X-Keyzori-Client-Version": string;
 				/** @description Reuse only for retries of the same logical operation and identical input. Conflicting reuse is rejected; issuance/rotation never replay plaintext secrets. */
 				"Idempotency-Key"?: string;
 			};
@@ -7651,6 +7896,15 @@ export interface operations {
 					"application/json": components["schemas"]["ApiError"];
 				};
 			};
+			/** @description Client version is not supported by this server */
+			426: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": components["schemas"]["ApiError"];
+				};
+			};
 			/** @description Rate limited; Retry-After identifies the retry delay */
 			429: {
 				headers: {
@@ -7685,7 +7939,9 @@ export interface operations {
 	patchUsers: {
 		parameters: {
 			query?: never;
-			header?: {
+			header: {
+				/** @description SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG. */
+				"X-Keyzori-Client-Version": string;
 				/** @description Reuse only for retries of the same logical operation and identical input. Conflicting reuse is rejected; issuance/rotation never replay plaintext secrets. */
 				"Idempotency-Key"?: string;
 			};
@@ -7825,6 +8081,15 @@ export interface operations {
 					"application/json": components["schemas"]["ApiError"];
 				};
 			};
+			/** @description Client version is not supported by this server */
+			426: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": components["schemas"]["ApiError"];
+				};
+			};
 			/** @description Rate limited; Retry-After identifies the retry delay */
 			429: {
 				headers: {
@@ -7859,7 +8124,10 @@ export interface operations {
 	getUsersById: {
 		parameters: {
 			query?: never;
-			header?: never;
+			header: {
+				/** @description SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG. */
+				"X-Keyzori-Client-Version": string;
+			};
 			path: {
 				id: string;
 			};
@@ -7980,6 +8248,15 @@ export interface operations {
 					"application/json": components["schemas"]["ApiError"];
 				};
 			};
+			/** @description Client version is not supported by this server */
+			426: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": components["schemas"]["ApiError"];
+				};
+			};
 			/** @description Rate limited; Retry-After identifies the retry delay */
 			429: {
 				headers: {
@@ -8014,7 +8291,9 @@ export interface operations {
 	postUsersEnable: {
 		parameters: {
 			query?: never;
-			header?: {
+			header: {
+				/** @description SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG. */
+				"X-Keyzori-Client-Version": string;
 				/** @description Reuse only for retries of the same logical operation and identical input. Conflicting reuse is rejected; issuance/rotation never replay plaintext secrets. */
 				"Idempotency-Key"?: string;
 			};
@@ -8149,6 +8428,15 @@ export interface operations {
 					"application/json": components["schemas"]["ApiError"];
 				};
 			};
+			/** @description Client version is not supported by this server */
+			426: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": components["schemas"]["ApiError"];
+				};
+			};
 			/** @description Rate limited; Retry-After identifies the retry delay */
 			429: {
 				headers: {
@@ -8183,7 +8471,9 @@ export interface operations {
 	postUsersDisable: {
 		parameters: {
 			query?: never;
-			header?: {
+			header: {
+				/** @description SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG. */
+				"X-Keyzori-Client-Version": string;
 				/** @description Reuse only for retries of the same logical operation and identical input. Conflicting reuse is rejected; issuance/rotation never replay plaintext secrets. */
 				"Idempotency-Key"?: string;
 			};
@@ -8319,6 +8609,15 @@ export interface operations {
 					"application/json": components["schemas"]["ApiError"];
 				};
 			};
+			/** @description Client version is not supported by this server */
+			426: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": components["schemas"]["ApiError"];
+				};
+			};
 			/** @description Rate limited; Retry-After identifies the retry delay */
 			429: {
 				headers: {
@@ -8354,6 +8653,8 @@ export interface operations {
 		parameters: {
 			query?: never;
 			header: {
+				/** @description SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG. */
+				"X-Keyzori-Client-Version": string;
 				/** @description Reuse only for retries of the same logical operation and identical input. Conflicting reuse is rejected; issuance/rotation never replay plaintext secrets. */
 				"Idempotency-Key": string;
 			};
@@ -8472,6 +8773,15 @@ export interface operations {
 					"application/json": components["schemas"]["ApiError"];
 				};
 			};
+			/** @description Client version is not supported by this server */
+			426: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": components["schemas"]["ApiError"];
+				};
+			};
 			/** @description Rate limited; Retry-After identifies the retry delay */
 			429: {
 				headers: {
@@ -8515,7 +8825,10 @@ export interface operations {
 				enabled?: boolean;
 				search?: string;
 			};
-			header?: never;
+			header: {
+				/** @description SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG. */
+				"X-Keyzori-Client-Version": string;
+			};
 			path?: never;
 			cookie?: never;
 		};
@@ -8644,6 +8957,15 @@ export interface operations {
 					"application/json": components["schemas"]["ApiError"];
 				};
 			};
+			/** @description Client version is not supported by this server */
+			426: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": components["schemas"]["ApiError"];
+				};
+			};
 			/** @description Rate limited; Retry-After identifies the retry delay */
 			429: {
 				headers: {
@@ -8678,7 +9000,9 @@ export interface operations {
 	postGroups: {
 		parameters: {
 			query?: never;
-			header?: {
+			header: {
+				/** @description SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG. */
+				"X-Keyzori-Client-Version": string;
 				/** @description Reuse only for retries of the same logical operation and identical input. Conflicting reuse is rejected; issuance/rotation never replay plaintext secrets. */
 				"Idempotency-Key"?: string;
 			};
@@ -8833,6 +9157,15 @@ export interface operations {
 					"application/json": components["schemas"]["ApiError"];
 				};
 			};
+			/** @description Client version is not supported by this server */
+			426: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": components["schemas"]["ApiError"];
+				};
+			};
 			/** @description Rate limited; Retry-After identifies the retry delay */
 			429: {
 				headers: {
@@ -8867,7 +9200,9 @@ export interface operations {
 	deleteGroups: {
 		parameters: {
 			query?: never;
-			header?: {
+			header: {
+				/** @description SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG. */
+				"X-Keyzori-Client-Version": string;
 				/** @description Reuse only for retries of the same logical operation and identical input. Conflicting reuse is rejected; issuance/rotation never replay plaintext secrets. */
 				"Idempotency-Key"?: string;
 			};
@@ -8986,6 +9321,15 @@ export interface operations {
 					"application/json": components["schemas"]["ApiError"];
 				};
 			};
+			/** @description Client version is not supported by this server */
+			426: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": components["schemas"]["ApiError"];
+				};
+			};
 			/** @description Rate limited; Retry-After identifies the retry delay */
 			429: {
 				headers: {
@@ -9020,7 +9364,9 @@ export interface operations {
 	patchGroups: {
 		parameters: {
 			query?: never;
-			header?: {
+			header: {
+				/** @description SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG. */
+				"X-Keyzori-Client-Version": string;
 				/** @description Reuse only for retries of the same logical operation and identical input. Conflicting reuse is rejected; issuance/rotation never replay plaintext secrets. */
 				"Idempotency-Key"?: string;
 			};
@@ -9180,6 +9526,15 @@ export interface operations {
 					"application/json": components["schemas"]["ApiError"];
 				};
 			};
+			/** @description Client version is not supported by this server */
+			426: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": components["schemas"]["ApiError"];
+				};
+			};
 			/** @description Rate limited; Retry-After identifies the retry delay */
 			429: {
 				headers: {
@@ -9214,7 +9569,10 @@ export interface operations {
 	getGroupsById: {
 		parameters: {
 			query?: never;
-			header?: never;
+			header: {
+				/** @description SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG. */
+				"X-Keyzori-Client-Version": string;
+			};
 			path: {
 				id: string;
 			};
@@ -9345,6 +9703,15 @@ export interface operations {
 					"application/json": components["schemas"]["ApiError"];
 				};
 			};
+			/** @description Client version is not supported by this server */
+			426: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": components["schemas"]["ApiError"];
+				};
+			};
 			/** @description Rate limited; Retry-After identifies the retry delay */
 			429: {
 				headers: {
@@ -9379,7 +9746,9 @@ export interface operations {
 	postGroupsEnable: {
 		parameters: {
 			query?: never;
-			header?: {
+			header: {
+				/** @description SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG. */
+				"X-Keyzori-Client-Version": string;
 				/** @description Reuse only for retries of the same logical operation and identical input. Conflicting reuse is rejected; issuance/rotation never replay plaintext secrets. */
 				"Idempotency-Key"?: string;
 			};
@@ -9524,6 +9893,15 @@ export interface operations {
 					"application/json": components["schemas"]["ApiError"];
 				};
 			};
+			/** @description Client version is not supported by this server */
+			426: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": components["schemas"]["ApiError"];
+				};
+			};
 			/** @description Rate limited; Retry-After identifies the retry delay */
 			429: {
 				headers: {
@@ -9558,7 +9936,9 @@ export interface operations {
 	postGroupsDisable: {
 		parameters: {
 			query?: never;
-			header?: {
+			header: {
+				/** @description SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG. */
+				"X-Keyzori-Client-Version": string;
 				/** @description Reuse only for retries of the same logical operation and identical input. Conflicting reuse is rejected; issuance/rotation never replay plaintext secrets. */
 				"Idempotency-Key"?: string;
 			};
@@ -9704,6 +10084,15 @@ export interface operations {
 					"application/json": components["schemas"]["ApiError"];
 				};
 			};
+			/** @description Client version is not supported by this server */
+			426: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": components["schemas"]["ApiError"];
+				};
+			};
 			/** @description Rate limited; Retry-After identifies the retry delay */
 			429: {
 				headers: {
@@ -9738,7 +10127,10 @@ export interface operations {
 	getEventsWatermark: {
 		parameters: {
 			query?: never;
-			header?: never;
+			header: {
+				/** @description SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG. */
+				"X-Keyzori-Client-Version": string;
+			};
 			path?: never;
 			cookie?: never;
 		};
@@ -9853,6 +10245,15 @@ export interface operations {
 					"application/json": components["schemas"]["ApiError"];
 				};
 			};
+			/** @description Client version is not supported by this server */
+			426: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": components["schemas"]["ApiError"];
+				};
+			};
 			/** @description Rate limited; Retry-After identifies the retry delay */
 			429: {
 				headers: {
@@ -9891,7 +10292,10 @@ export interface operations {
 				/** @description Principal/grant/epoch-bound replay cursor; an expired cursor requires snapshot resynchronization. */
 				cursor?: string;
 			};
-			header?: never;
+			header: {
+				/** @description SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG. */
+				"X-Keyzori-Client-Version": string;
+			};
 			path?: never;
 			cookie?: never;
 		};
@@ -11369,6 +11773,15 @@ export interface operations {
 					"application/json": components["schemas"]["ApiError"];
 				};
 			};
+			/** @description Client version is not supported by this server */
+			426: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": components["schemas"]["ApiError"];
+				};
+			};
 			/** @description Rate limited; Retry-After identifies the retry delay */
 			429: {
 				headers: {
@@ -11411,7 +11824,10 @@ export interface operations {
 				createdAfter?: string;
 				id?: string;
 			};
-			header?: never;
+			header: {
+				/** @description SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG. */
+				"X-Keyzori-Client-Version": string;
+			};
 			path?: never;
 			cookie?: never;
 		};
@@ -11546,6 +11962,15 @@ export interface operations {
 					"application/json": components["schemas"]["ApiError"];
 				};
 			};
+			/** @description Client version is not supported by this server */
+			426: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": components["schemas"]["ApiError"];
+				};
+			};
 			/** @description Rate limited; Retry-After identifies the retry delay */
 			429: {
 				headers: {
@@ -11580,7 +12005,10 @@ export interface operations {
 	wsEventsStream: {
 		parameters: {
 			query?: never;
-			header?: never;
+			header: {
+				/** @description SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG. */
+				"X-Keyzori-Client-Version": string;
+			};
 			path?: never;
 			cookie?: never;
 		};
@@ -11667,6 +12095,15 @@ export interface operations {
 					"application/json": components["schemas"]["ApiError"];
 				};
 			};
+			/** @description Client version is not supported by this server */
+			426: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": components["schemas"]["ApiError"];
+				};
+			};
 			/** @description Rate limited; Retry-After identifies the retry delay */
 			429: {
 				headers: {
@@ -11713,7 +12150,10 @@ export interface operations {
 				expiresBefore?: string;
 				expiresAfter?: string;
 			};
-			header?: never;
+			header: {
+				/** @description SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG. */
+				"X-Keyzori-Client-Version": string;
+			};
 			path?: never;
 			cookie?: never;
 		};
@@ -11877,6 +12317,15 @@ export interface operations {
 					"application/json": components["schemas"]["ApiError"];
 				};
 			};
+			/** @description Client version is not supported by this server */
+			426: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": components["schemas"]["ApiError"];
+				};
+			};
 			/** @description Rate limited; Retry-After identifies the retry delay */
 			429: {
 				headers: {
@@ -11912,6 +12361,8 @@ export interface operations {
 		parameters: {
 			query?: never;
 			header: {
+				/** @description SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG. */
+				"X-Keyzori-Client-Version": string;
 				/** @description Reuse only for retries of the same logical operation and identical input. Conflicting reuse is rejected; issuance/rotation never replay plaintext secrets. */
 				"Idempotency-Key": string;
 			};
@@ -12091,6 +12542,15 @@ export interface operations {
 					"application/json": components["schemas"]["ApiError"];
 				};
 			};
+			/** @description Client version is not supported by this server */
+			426: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": components["schemas"]["ApiError"];
+				};
+			};
 			/** @description Rate limited; Retry-After identifies the retry delay */
 			429: {
 				headers: {
@@ -12125,7 +12585,9 @@ export interface operations {
 	"deleteApi-keys": {
 		parameters: {
 			query?: never;
-			header?: {
+			header: {
+				/** @description SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG. */
+				"X-Keyzori-Client-Version": string;
 				/** @description Reuse only for retries of the same logical operation and identical input. Conflicting reuse is rejected; issuance/rotation never replay plaintext secrets. */
 				"Idempotency-Key"?: string;
 			};
@@ -12244,6 +12706,15 @@ export interface operations {
 					"application/json": components["schemas"]["ApiError"];
 				};
 			};
+			/** @description Client version is not supported by this server */
+			426: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": components["schemas"]["ApiError"];
+				};
+			};
 			/** @description Rate limited; Retry-After identifies the retry delay */
 			429: {
 				headers: {
@@ -12278,7 +12749,9 @@ export interface operations {
 	"patchApi-keys": {
 		parameters: {
 			query?: never;
-			header?: {
+			header: {
+				/** @description SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG. */
+				"X-Keyzori-Client-Version": string;
 				/** @description Reuse only for retries of the same logical operation and identical input. Conflicting reuse is rejected; issuance/rotation never replay plaintext secrets. */
 				"Idempotency-Key"?: string;
 			};
@@ -12458,6 +12931,15 @@ export interface operations {
 					"application/json": components["schemas"]["ApiError"];
 				};
 			};
+			/** @description Client version is not supported by this server */
+			426: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": components["schemas"]["ApiError"];
+				};
+			};
 			/** @description Rate limited; Retry-After identifies the retry delay */
 			429: {
 				headers: {
@@ -12492,7 +12974,10 @@ export interface operations {
 	"getApi-keysById": {
 		parameters: {
 			query?: never;
-			header?: never;
+			header: {
+				/** @description SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG. */
+				"X-Keyzori-Client-Version": string;
+			};
 			path: {
 				id: string;
 			};
@@ -12658,6 +13143,15 @@ export interface operations {
 					"application/json": components["schemas"]["ApiError"];
 				};
 			};
+			/** @description Client version is not supported by this server */
+			426: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": components["schemas"]["ApiError"];
+				};
+			};
 			/** @description Rate limited; Retry-After identifies the retry delay */
 			429: {
 				headers: {
@@ -12692,7 +13186,9 @@ export interface operations {
 	"postApi-keysEnable": {
 		parameters: {
 			query?: never;
-			header?: {
+			header: {
+				/** @description SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG. */
+				"X-Keyzori-Client-Version": string;
 				/** @description Reuse only for retries of the same logical operation and identical input. Conflicting reuse is rejected; issuance/rotation never replay plaintext secrets. */
 				"Idempotency-Key"?: string;
 			};
@@ -12802,6 +13298,15 @@ export interface operations {
 			};
 			/** @description Request failed */
 			415: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": components["schemas"]["ApiError"];
+				};
+			};
+			/** @description Client version is not supported by this server */
+			426: {
 				headers: {
 					[name: string]: unknown;
 				};
@@ -12843,7 +13348,9 @@ export interface operations {
 	"postApi-keysDisable": {
 		parameters: {
 			query?: never;
-			header?: {
+			header: {
+				/** @description SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG. */
+				"X-Keyzori-Client-Version": string;
 				/** @description Reuse only for retries of the same logical operation and identical input. Conflicting reuse is rejected; issuance/rotation never replay plaintext secrets. */
 				"Idempotency-Key"?: string;
 			};
@@ -12953,6 +13460,15 @@ export interface operations {
 			};
 			/** @description Request failed */
 			415: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": components["schemas"]["ApiError"];
+				};
+			};
+			/** @description Client version is not supported by this server */
+			426: {
 				headers: {
 					[name: string]: unknown;
 				};
@@ -12995,6 +13511,8 @@ export interface operations {
 		parameters: {
 			query?: never;
 			header: {
+				/** @description SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG. */
+				"X-Keyzori-Client-Version": string;
 				/** @description Reuse only for retries of the same logical operation and identical input. Conflicting reuse is rejected; issuance/rotation never replay plaintext secrets. */
 				"Idempotency-Key": string;
 			};
@@ -13113,6 +13631,15 @@ export interface operations {
 					"application/json": components["schemas"]["ApiError"];
 				};
 			};
+			/** @description Client version is not supported by this server */
+			426: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": components["schemas"]["ApiError"];
+				};
+			};
 			/** @description Rate limited; Retry-After identifies the retry delay */
 			429: {
 				headers: {
@@ -13147,7 +13674,10 @@ export interface operations {
 	getSettings: {
 		parameters: {
 			query?: never;
-			header?: never;
+			header: {
+				/** @description SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG. */
+				"X-Keyzori-Client-Version": string;
+			};
 			path?: never;
 			cookie?: never;
 		};
@@ -13276,6 +13806,15 @@ export interface operations {
 					"application/json": components["schemas"]["ApiError"];
 				};
 			};
+			/** @description Client version is not supported by this server */
+			426: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": components["schemas"]["ApiError"];
+				};
+			};
 			/** @description Rate limited; Retry-After identifies the retry delay */
 			429: {
 				headers: {
@@ -13310,7 +13849,9 @@ export interface operations {
 	patchSettings: {
 		parameters: {
 			query?: never;
-			header?: {
+			header: {
+				/** @description SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG. */
+				"X-Keyzori-Client-Version": string;
 				/** @description Reuse only for retries of the same logical operation and identical input. Conflicting reuse is rejected; issuance/rotation never replay plaintext secrets. */
 				"Idempotency-Key"?: string;
 			};
@@ -13473,6 +14014,15 @@ export interface operations {
 					"application/json": components["schemas"]["ApiError"];
 				};
 			};
+			/** @description Client version is not supported by this server */
+			426: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": components["schemas"]["ApiError"];
+				};
+			};
 			/** @description Rate limited; Retry-After identifies the retry delay */
 			429: {
 				headers: {
@@ -13515,7 +14065,10 @@ export interface operations {
 				createdAfter?: string;
 				enabled?: boolean;
 			};
-			header?: never;
+			header: {
+				/** @description SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG. */
+				"X-Keyzori-Client-Version": string;
+			};
 			path?: never;
 			cookie?: never;
 		};
@@ -13681,6 +14234,15 @@ export interface operations {
 					"application/json": components["schemas"]["ApiError"];
 				};
 			};
+			/** @description Client version is not supported by this server */
+			426: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": components["schemas"]["ApiError"];
+				};
+			};
 			/** @description Rate limited; Retry-After identifies the retry delay */
 			429: {
 				headers: {
@@ -13716,6 +14278,8 @@ export interface operations {
 		parameters: {
 			query?: never;
 			header: {
+				/** @description SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG. */
+				"X-Keyzori-Client-Version": string;
 				/** @description Reuse only for retries of the same logical operation and identical input. Conflicting reuse is rejected; issuance/rotation never replay plaintext secrets. */
 				"Idempotency-Key": string;
 			};
@@ -13938,6 +14502,15 @@ export interface operations {
 					"application/json": components["schemas"]["ApiError"];
 				};
 			};
+			/** @description Client version is not supported by this server */
+			426: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": components["schemas"]["ApiError"];
+				};
+			};
 			/** @description Rate limited; Retry-After identifies the retry delay */
 			429: {
 				headers: {
@@ -13972,7 +14545,9 @@ export interface operations {
 	deleteWebhooks: {
 		parameters: {
 			query?: never;
-			header?: {
+			header: {
+				/** @description SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG. */
+				"X-Keyzori-Client-Version": string;
 				/** @description Reuse only for retries of the same logical operation and identical input. Conflicting reuse is rejected; issuance/rotation never replay plaintext secrets. */
 				"Idempotency-Key"?: string;
 			};
@@ -14091,6 +14666,15 @@ export interface operations {
 					"application/json": components["schemas"]["ApiError"];
 				};
 			};
+			/** @description Client version is not supported by this server */
+			426: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": components["schemas"]["ApiError"];
+				};
+			};
 			/** @description Rate limited; Retry-After identifies the retry delay */
 			429: {
 				headers: {
@@ -14125,7 +14709,9 @@ export interface operations {
 	patchWebhooks: {
 		parameters: {
 			query?: never;
-			header?: {
+			header: {
+				/** @description SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG. */
+				"X-Keyzori-Client-Version": string;
 				/** @description Reuse only for retries of the same logical operation and identical input. Conflicting reuse is rejected; issuance/rotation never replay plaintext secrets. */
 				"Idempotency-Key"?: string;
 			};
@@ -14357,6 +14943,15 @@ export interface operations {
 					"application/json": components["schemas"]["ApiError"];
 				};
 			};
+			/** @description Client version is not supported by this server */
+			426: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": components["schemas"]["ApiError"];
+				};
+			};
 			/** @description Rate limited; Retry-After identifies the retry delay */
 			429: {
 				headers: {
@@ -14391,7 +14986,10 @@ export interface operations {
 	getWebhooksById: {
 		parameters: {
 			query?: never;
-			header?: never;
+			header: {
+				/** @description SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG. */
+				"X-Keyzori-Client-Version": string;
+			};
 			path: {
 				id: string;
 			};
@@ -14559,6 +15157,15 @@ export interface operations {
 					"application/json": components["schemas"]["ApiError"];
 				};
 			};
+			/** @description Client version is not supported by this server */
+			426: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": components["schemas"]["ApiError"];
+				};
+			};
 			/** @description Rate limited; Retry-After identifies the retry delay */
 			429: {
 				headers: {
@@ -14593,7 +15200,9 @@ export interface operations {
 	postWebhooksEnable: {
 		parameters: {
 			query?: never;
-			header?: {
+			header: {
+				/** @description SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG. */
+				"X-Keyzori-Client-Version": string;
 				/** @description Reuse only for retries of the same logical operation and identical input. Conflicting reuse is rejected; issuance/rotation never replay plaintext secrets. */
 				"Idempotency-Key"?: string;
 			};
@@ -14768,6 +15377,15 @@ export interface operations {
 			};
 			/** @description Request failed */
 			415: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": components["schemas"]["ApiError"];
+				};
+			};
+			/** @description Client version is not supported by this server */
+			426: {
 				headers: {
 					[name: string]: unknown;
 				};
@@ -14809,7 +15427,9 @@ export interface operations {
 	postWebhooksDisable: {
 		parameters: {
 			query?: never;
-			header?: {
+			header: {
+				/** @description SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG. */
+				"X-Keyzori-Client-Version": string;
 				/** @description Reuse only for retries of the same logical operation and identical input. Conflicting reuse is rejected; issuance/rotation never replay plaintext secrets. */
 				"Idempotency-Key"?: string;
 			};
@@ -14984,6 +15604,15 @@ export interface operations {
 			};
 			/** @description Request failed */
 			415: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": components["schemas"]["ApiError"];
+				};
+			};
+			/** @description Client version is not supported by this server */
+			426: {
 				headers: {
 					[name: string]: unknown;
 				};
@@ -15034,7 +15663,10 @@ export interface operations {
 				webhookId?: string;
 				state?: "pending" | "claimed" | "succeeded" | "failed" | "cancelled";
 			};
-			header?: never;
+			header: {
+				/** @description SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG. */
+				"X-Keyzori-Client-Version": string;
+			};
 			path?: never;
 			cookie?: never;
 		};
@@ -15203,6 +15835,15 @@ export interface operations {
 					"application/json": components["schemas"]["ApiError"];
 				};
 			};
+			/** @description Client version is not supported by this server */
+			426: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": components["schemas"]["ApiError"];
+				};
+			};
 			/** @description Rate limited; Retry-After identifies the retry delay */
 			429: {
 				headers: {
@@ -15237,7 +15878,10 @@ export interface operations {
 	getWebhooksDeliveriesById: {
 		parameters: {
 			query?: never;
-			header?: never;
+			header: {
+				/** @description SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG. */
+				"X-Keyzori-Client-Version": string;
+			};
 			path: {
 				id: string;
 			};
@@ -15408,6 +16052,15 @@ export interface operations {
 					"application/json": components["schemas"]["ApiError"];
 				};
 			};
+			/** @description Client version is not supported by this server */
+			426: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": components["schemas"]["ApiError"];
+				};
+			};
 			/** @description Rate limited; Retry-After identifies the retry delay */
 			429: {
 				headers: {
@@ -15443,6 +16096,8 @@ export interface operations {
 		parameters: {
 			query?: never;
 			header: {
+				/** @description SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG. */
+				"X-Keyzori-Client-Version": string;
 				/** @description Reuse only for retries of the same logical operation and identical input. Conflicting reuse is rejected; issuance/rotation never replay plaintext secrets. */
 				"Idempotency-Key": string;
 			};
@@ -15563,6 +16218,15 @@ export interface operations {
 					"application/json": components["schemas"]["ApiError"];
 				};
 			};
+			/** @description Client version is not supported by this server */
+			426: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": components["schemas"]["ApiError"];
+				};
+			};
 			/** @description Rate limited; Retry-After identifies the retry delay */
 			429: {
 				headers: {
@@ -15598,6 +16262,8 @@ export interface operations {
 		parameters: {
 			query?: never;
 			header: {
+				/** @description SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG. */
+				"X-Keyzori-Client-Version": string;
 				/** @description Reuse only for retries of the same logical operation and identical input. Conflicting reuse is rejected; issuance/rotation never replay plaintext secrets. */
 				"Idempotency-Key": string;
 			};
@@ -15720,6 +16386,15 @@ export interface operations {
 					"application/json": components["schemas"]["ApiError"];
 				};
 			};
+			/** @description Client version is not supported by this server */
+			426: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": components["schemas"]["ApiError"];
+				};
+			};
 			/** @description Rate limited; Retry-After identifies the retry delay */
 			429: {
 				headers: {
@@ -15755,6 +16430,8 @@ export interface operations {
 		parameters: {
 			query?: never;
 			header: {
+				/** @description SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG. */
+				"X-Keyzori-Client-Version": string;
 				/** @description Reuse only for retries of the same logical operation and identical input. Conflicting reuse is rejected; issuance/rotation never replay plaintext secrets. */
 				"Idempotency-Key": string;
 			};
@@ -15928,6 +16605,15 @@ export interface operations {
 			};
 			/** @description Request failed */
 			415: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": components["schemas"]["ApiError"];
+				};
+			};
+			/** @description Client version is not supported by this server */
+			426: {
 				headers: {
 					[name: string]: unknown;
 				};
@@ -15970,6 +16656,8 @@ export interface operations {
 		parameters: {
 			query?: never;
 			header: {
+				/** @description SemVer 2.0 client version matching the server within KZ_MAX_CLIENT_VERSION_LAG. */
+				"X-Keyzori-Client-Version": string;
 				/** @description Reuse only for retries of the same logical operation and identical input. Conflicting reuse is rejected; issuance/rotation never replay plaintext secrets. */
 				"Idempotency-Key": string;
 			};
@@ -16143,6 +16831,15 @@ export interface operations {
 			};
 			/** @description Request failed */
 			415: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": components["schemas"]["ApiError"];
+				};
+			};
+			/** @description Client version is not supported by this server */
+			426: {
 				headers: {
 					[name: string]: unknown;
 				};
@@ -16266,6 +16963,15 @@ export interface operations {
 			};
 			/** @description Request failed */
 			415: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": components["schemas"]["ApiError"];
+				};
+			};
+			/** @description Client version is not supported by this server */
+			426: {
 				headers: {
 					[name: string]: unknown;
 				};

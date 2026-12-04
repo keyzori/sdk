@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { cp, mkdir, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
+import { SDK_VERSION } from "../src/version";
 
 const scriptDir = resolve(import.meta.dir);
 const repoRoot = resolve(scriptDir, "..");
@@ -49,6 +50,11 @@ async function build(): Promise<void> {
 	};
 
 	assert.equal(manifest.name, "keyzori", "Package name must be keyzori");
+	assert.equal(
+		SDK_VERSION,
+		manifest.version,
+		`src/version.ts SDK_VERSION (${SDK_VERSION}) must match package.json version (${manifest.version})`,
+	);
 
 	await rm(distDir, { recursive: true, force: true });
 	await mkdir(distDir, { recursive: true });
@@ -74,7 +80,12 @@ async function build(): Promise<void> {
 		const stageOut = join(tempDir, "dist");
 		await mkdir(stageGenerated, { recursive: true });
 
-		for (const file of ["index.ts", "KeyzoriClient.ts", "http.ts"]) {
+		for (const file of [
+			"index.ts",
+			"KeyzoriClient.ts",
+			"http.ts",
+			"version.ts",
+		]) {
 			const content = await Bun.file(join(srcDir, file)).text();
 			await Bun.write(join(stageSrc, file), rewriteRelativeImports(content));
 		}

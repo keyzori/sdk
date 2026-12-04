@@ -26,8 +26,6 @@ jobs:
     permissions:
       actions: read
       contents: write
-      issues: write
-      pull-requests: write
     outputs:
       sha: ${{ steps.artifacts.outputs.sha }}
       tag: ${{ steps.artifacts.outputs.tag }}
@@ -52,11 +50,11 @@ jobs:
             exit 1
           fi
           if [ -n "$INPUT_RELEASE_TAG" ] && ! [[ "$INPUT_RELEASE_TAG" =~ ^v3\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
-            echo 'release-tag must be a v3 tag (for example v3.0.0-beta.1).' >&2
+            echo 'release-tag must be a v3 tag (for example v3.0.0-beta.4).' >&2
             exit 1
           fi
           if [ -n "$INPUT_RECOVER_NPM_TAG" ] && ! [[ "$INPUT_RECOVER_NPM_TAG" =~ ^v3\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
-            echo 'recover-npm-tag must be a v3 tag (for example v3.0.0-beta.1).' >&2
+            echo 'recover-npm-tag must be a v3 tag (for example v3.0.0-beta.4).' >&2
             exit 1
           fi
       - name: Require successful checks for current main
@@ -84,67 +82,156 @@ jobs:
               }
             }
             core.setOutput('eligible', 'true');
+            core.setOutput('sha', requested);
       - name: Require release token
-        if: steps.gate.outputs.eligible == 'true'
+        if: steps.gate.outputs.eligible == 'true' || (github.event_name == 'workflow_dispatch' && inputs.release-tag != '')
         env:
           RELEASE_TOKEN: ${{ secrets.RELEASE_TOKEN }}
-        run: test -n "$RELEASE_TOKEN" || { echo 'Configure RELEASE_TOKEN for release pull requests.' >&2; exit 1; }
-      - name: Update release pull request or create release
-        id: release
-        if: steps.gate.outputs.eligible == 'true'
-        uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
+        run: test -n "$RELEASE_TOKEN" || { echo 'Configure RELEASE_TOKEN to create release tags and draft releases.' >&2; exit 1; }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.gate.outputs.eligible == 'true' || (github.event_name == 'workflow_dispatch' && inputs.release-tag != '')
         with:
-          token: ${{ secrets.RELEASE_TOKEN }}
-          target-branch: main
-          config-file: release-please-config.json
-          manifest-file: .release-please-manifest.json
-      - name: Verify the draft and exact release commit
+          ref: ${{ inputs.release-tag || steps.gate.outputs.sha }}
+          persist-credentials: false
+      - uses: ./.github/actions/setup-bun
+        if: steps.gate.outputs.eligible == 'true' || (github.event_name == 'workflow_dispatch' && inputs.release-tag != '')
+      - name: Verify lockstep server version parity
+        if: steps.gate.outputs.eligible == 'true' || (github.event_name == 'workflow_dispatch' && inputs.release-tag != '')
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.release-tag }}
+        run: bun scripts/verify-server-parity.ts
+      - name: Ensure draft release and verify exact release commit
         id: artifacts
-        if: steps.release.outputs.release_created == 'true' || (github.event_name == 'workflow_dispatch' && inputs.release-tag != '')
+        if: steps.gate.outputs.eligible == 'true' || (github.event_name == 'workflow_dispatch' && inputs.release-tag != '')
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
-          RELEASE_SHA: ${{ steps.release.outputs.sha }}
-          RELEASE_TAG: ${{ steps.release.outputs.tag_name || inputs.release-tag }}
+          ELIGIBLE: ${{ steps.gate.outputs.eligible }}
+          MAIN_SHA: ${{ steps.gate.outputs.sha }}
+          INPUT_RELEASE_TAG: ${{ inputs.release-tag }}
         with:
+          github-token: ${{ secrets.RELEASE_TOKEN }}
           script: |
-            const tag = process.env.RELEASE_TAG;
-            const releases = await github.paginate(github.rest.repos.listReleases, { ...context.repo, per_page: 100 });
-            const matches = releases.filter(release => release.tag_name === tag);
-            if (matches.length !== 1)
-              throw new Error('Expected exactly one release for the requested tag');
-            const release = matches[0];
-            if (!release.draft || release.immutable)
-              throw new Error('Only draft releases can receive publication artifacts; published immutable releases require a new version');
-            const { data: commit } = await github.rest.repos.getCommit({ ...context.repo, ref: `tags/${tag}` });
-            const sha = commit.sha;
-            if (process.env.RELEASE_SHA && process.env.RELEASE_SHA !== sha)
-              throw new Error('Release commit does not match its tag');
+            const { owner, repo } = context.repo;
+            const inputTag = process.env.INPUT_RELEASE_TAG || '';
 
-            const { data: pkgFile } = await github.rest.repos.getContent({ ...context.repo, path: 'package.json', ref: sha });
-            if (Array.isArray(pkgFile) || pkgFile.type !== 'file' || pkgFile.encoding !== 'base64')
-              throw new Error('Missing package.json at release commit');
-            const manifest = JSON.parse(Buffer.from(pkgFile.content, 'base64').toString('utf8'));
-            if (manifest.name !== 'keyzori' || !/^3\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(manifest.version) || tag !== `v${manifest.version}`)
-              throw new Error('Release tag does not match package.json version at release commit');
-
-            const { data: main } = await github.rest.git.getRef({ ...context.repo, ref: 'heads/main' });
-            const { data: ancestry } = await github.rest.repos.compareCommitsWithBasehead({
-              ...context.repo, basehead: `${sha}...${main.object.sha}`
-            });
-            if (ancestry.base_commit.sha !== sha || !['ahead', 'identical'].includes(ancestry.status))
-              throw new Error('Release revision is not an ancestor of main');
-            for (const workflow_id of ['ci.yml', 'codeql.yml']) {
-              const { data } = await github.rest.actions.listWorkflowRuns({
-                ...context.repo, workflow_id, head_sha: sha,
-                branch: 'main', event: 'push', per_page: 100
+            const verifyServerPublished = async (tag) => {
+              const { data: serverRelease } = await github.rest.repos.getReleaseByTag({
+                owner: 'keyzori',
+                repo: 'Keyzori',
+                tag,
               });
-              const latest = data.workflow_runs.sort((a, b) => b.id - a.id)[0];
-              if (latest?.conclusion !== 'success')
-                throw new Error(`Released commit has no successful ${workflow_id} checks`);
+              if (serverRelease.draft || serverRelease.tag_name !== tag) {
+                throw new Error(`keyzori/Keyzori release ${tag} must be published (non-draft) before releasing keyzori/sdk`);
+              }
+            };
+
+            const readManifest = async (ref) => {
+              const { data: pkgFile } = await github.rest.repos.getContent({ owner, repo, path: 'package.json', ref });
+              if (Array.isArray(pkgFile) || pkgFile.type !== 'file' || pkgFile.encoding !== 'base64') {
+                throw new Error(`Missing package.json at ${ref}`);
+              }
+              return JSON.parse(Buffer.from(pkgFile.content, 'base64').toString('utf8'));
+            };
+
+            if (inputTag) {
+              await verifyServerPublished(inputTag);
+              const releases = await github.paginate(github.rest.repos.listReleases, { owner, repo, per_page: 100 });
+              const matches = releases.filter(release => release.tag_name === inputTag);
+              if (matches.length !== 1) {
+                throw new Error('Expected exactly one release for the requested tag');
+              }
+              const release = matches[0];
+              if (!release.draft || release.immutable) {
+                throw new Error('Only draft releases can receive publication artifacts; published immutable releases require a new version');
+              }
+              const { data: commit } = await github.rest.repos.getCommit({ owner, repo, ref: `tags/${inputTag}` });
+              const sha = commit.sha;
+              const manifest = await readManifest(sha);
+              if (manifest.name !== 'keyzori' || !/^3\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(manifest.version) || inputTag !== `v${manifest.version}`) {
+                throw new Error('Release tag does not match package.json version at release commit');
+              }
+              const { data: main } = await github.rest.git.getRef({ owner, repo, ref: 'heads/main' });
+              const { data: ancestry } = await github.rest.repos.compareCommitsWithBasehead({
+                owner, repo, basehead: `${sha}...${main.object.sha}`
+              });
+              if (ancestry.base_commit.sha !== sha || !['ahead', 'identical'].includes(ancestry.status)) {
+                throw new Error('Release revision is not an ancestor of main');
+              }
+              for (const workflow_id of ['ci.yml', 'codeql.yml']) {
+                const { data } = await github.rest.actions.listWorkflowRuns({
+                  owner, repo, workflow_id, head_sha: sha,
+                  branch: 'main', event: 'push', per_page: 100
+                });
+                const latest = data.workflow_runs.sort((a, b) => b.id - a.id)[0];
+                if (latest?.conclusion !== 'success') {
+                  throw new Error(`Released commit has no successful ${workflow_id} checks`);
+                }
+              }
+              core.setOutput('sha', sha);
+              core.setOutput('tag', inputTag);
+              core.setOutput('release-id', String(release.id));
+              return;
             }
-            core.setOutput('sha', sha);
+
+            if (process.env.ELIGIBLE !== 'true') {
+              return;
+            }
+            const mainSha = process.env.MAIN_SHA;
+            const manifest = await readManifest(mainSha);
+            if (manifest.name !== 'keyzori' || !/^3\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(manifest.version)) {
+              throw new Error(`Invalid package.json manifest at ${mainSha}`);
+            }
+            const tag = `v${manifest.version}`;
+            await verifyServerPublished(tag);
+
+            const releases = await github.paginate(github.rest.repos.listReleases, { owner, repo, per_page: 100 });
+            const existingForTag = releases.filter(release => release.tag_name === tag);
+            if (existingForTag.some(release => !release.draft)) {
+              core.info(`Published release ${tag} already exists on ${owner}/${repo}; skipping.`);
+              return;
+            }
+
+            let tagExists = false;
+            try {
+              const { data: existingCommit } = await github.rest.repos.getCommit({ owner, repo, ref: `tags/${tag}` });
+              tagExists = true;
+              if (existingCommit.sha !== mainSha) {
+                throw new Error(`Existing tag ${tag} points to ${existingCommit.sha}, expected ${mainSha}`);
+              }
+            } catch (err) {
+              if (err?.status !== 404 && err?.status !== 422) {
+                throw err;
+              }
+            }
+
+            if (!tagExists) {
+              await github.rest.git.createRef({
+                owner,
+                repo,
+                ref: `refs/tags/${tag}`,
+                sha: mainSha,
+              });
+            }
+
+            let draftRelease = existingForTag.find(release => release.draft);
+            if (!draftRelease) {
+              const { data: created } = await github.rest.repos.createRelease({
+                owner,
+                repo,
+                tag_name: tag,
+                target_commitish: mainSha,
+                name: tag,
+                draft: true,
+                prerelease: tag.includes('-'),
+                generate_release_notes: true,
+              });
+              draftRelease = created;
+            }
+
+            core.setOutput('sha', mainSha);
             core.setOutput('tag', tag);
-            core.setOutput('release-id', release.id);
+            core.setOutput('release-id', String(draftRelease.id));
 
   assets:
     needs: release
@@ -179,6 +266,11 @@ jobs:
         run: bun .trusted-ci/.github/scripts/release-version.ts release
       - name: Verify and build SDK package
         run: bun run check
+      - name: Verify lockstep server version parity
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ needs.release.outputs.tag }}
+        run: bun scripts/verify-server-parity.ts
       - name: Prepare, verify and attach release assets
         env:
           GH_TOKEN: ${{ github.token }}
@@ -203,9 +295,19 @@ jobs:
           RELEASE_TAG: ${{ needs.release.outputs.tag }}
         with:
           script: |
+            const tag = process.env.RELEASE_TAG;
+            const { data: serverRelease } = await github.rest.repos.getReleaseByTag({
+              owner: 'keyzori',
+              repo: 'Keyzori',
+              tag,
+            });
+            if (serverRelease.draft || serverRelease.tag_name !== tag) {
+              throw new Error(`Refusing SDK publication: keyzori/Keyzori release ${tag} is not published`);
+            }
+
             const release_id = Number(process.env.RELEASE_ID);
             const { data: release } = await github.rest.repos.getRelease({ ...context.repo, release_id });
-            if (!release.draft || release.immutable || release.tag_name !== process.env.RELEASE_TAG)
+            if (!release.draft || release.immutable || release.tag_name !== tag)
               throw new Error('Release must remain an unpublished draft until artifacts are complete');
             const { data: commit } = await github.rest.repos.getCommit({ ...context.repo, ref: `tags/${release.tag_name}` });
             if (commit.sha !== process.env.RELEASE_SHA)
@@ -220,11 +322,12 @@ jobs:
             const { data: published } = await github.rest.repos.updateRelease({
               ...context.repo,
               release_id,
+              tag_name: release.tag_name,
               draft: false,
               make_latest: isPrerelease ? 'false' : 'true'
             });
-            if (published.draft)
-              throw new Error('GitHub did not publish the release');
+            if (published.draft || published.tag_name !== release.tag_name)
+              throw new Error('GitHub did not publish the release with the expected tag');
             await core.summary.addLink('Published release', published.html_url).write();
 
   publish-npm:
@@ -246,12 +349,24 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ inputs.recover-npm-tag || needs.release.outputs.sha || github.sha }}
+          persist-credentials: false
+      - name: Check out trusted release helpers
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
           ref: ${{ github.sha }}
+          path: .trusted-ci
+          sparse-checkout: .github/scripts
           persist-credentials: false
       - uses: ./.github/actions/setup-bun
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version: "24"
+      - name: Verify lockstep server version parity
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.recover-npm-tag || needs.release.outputs.tag }}
+        run: bun scripts/verify-server-parity.ts
       - name: Install and verify pinned npm CLI for OIDC trusted publishing
         run: |
           npm install -g npm@11.21.3
@@ -264,4 +379,4 @@ jobs:
           RELEASE_ID: ${{ needs.release.outputs.release-id }}
           RELEASE_TAG: ${{ inputs.recover-npm-tag || needs.release.outputs.tag }}
           RELEASE_SHA: ${{ needs.release.outputs.sha }}
-        run: bun .github/scripts/release-npm.ts
+        run: bun .trusted-ci/.github/scripts/release-npm.ts

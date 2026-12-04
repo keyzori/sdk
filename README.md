@@ -67,3 +67,7 @@ import type {
   ValidationResponse,
 } from "keyzori/types";
 ```
+
+## Versioning
+
+`keyzori` follows strict lockstep version parity with [keyzori/Keyzori](https://github.com/keyzori/Keyzori). Each published SDK version matches the exact published server release tag and OpenAPI specification SHA-256. Every HTTP request automatically sends `X-Keyzori-Client-Version` set to the installed package version; servers reject clients that fall behind their configured `KZ_MAX_CLIENT_VERSION_LAG` window with HTTP `426` (`CLIENT_VERSION_UNSUPPORTED`).

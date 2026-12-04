@@ -5,6 +5,7 @@ import type {
 	ValidationCode,
 	ValidationDecision,
 } from "./types";
+import { SDK_VERSION } from "./version";
 
 const REQUEST_TIMEOUT_MS = 5000;
 
@@ -28,6 +29,7 @@ const VALIDATION_CODES: Record<ValidationCode, true> = {
 
 const ERROR_MESSAGES: Record<ErrorCode, string> = {
 	INVALID_REQUEST: "Request validation failed",
+	CLIENT_VERSION_REQUIRED: "X-Keyzori-Client-Version header is required",
 	USER_ID_REQUIRED: "User ID is required",
 	GROUP_ID_REQUIRED: "Group ID is required",
 	HARDWARE_ID_REQUIRED: "Hardware ID is required",
@@ -42,6 +44,7 @@ const ERROR_MESSAGES: Record<ErrorCode, string> = {
 	BULK_OPERATION_FAILED: "Bulk operation failed",
 	PAYLOAD_TOO_LARGE: "Request body is too large",
 	UNSUPPORTED_MEDIA_TYPE: "Content-Type must be application/json",
+	CLIENT_VERSION_UNSUPPORTED: "Client version is not supported by this server",
 	RATE_LIMITED: "Rate limit exceeded",
 	SERVICE_UNAVAILABLE: "Required service is unavailable",
 	INTERNAL_ERROR: "Internal server error",
@@ -235,6 +238,7 @@ export async function postJson(options: {
 			Authorization: `Bearer ${options.apiKey}`,
 			"Content-Type": "application/json",
 			Accept: "application/json",
+			"X-Keyzori-Client-Version": SDK_VERSION,
 		});
 		if (options.headers) {
 			for (const [key, value] of Object.entries(options.headers)) {

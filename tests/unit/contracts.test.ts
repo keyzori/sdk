@@ -170,7 +170,7 @@ describe("OpenAPI contracts and sync verification", () => {
 			sha256: validSha,
 		});
 
-		expect(
+		expect(() =>
 			validateSourceManifest(
 				{
 					repository: "keyzori/Keyzori",
@@ -180,11 +180,6 @@ describe("OpenAPI contracts and sync verification", () => {
 				},
 				validSha,
 			),
-		).toEqual({
-			repository: "keyzori/Keyzori",
-			tag: "v3.0.0-beta.4",
-			sha256: validSha,
-			bootstrap: true,
-		});
+		).toThrow(/Refusing bootstrap OpenAPI source/);
 	});
 });

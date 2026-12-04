@@ -1,12 +1,15 @@
 import { afterEach, describe, expect, test } from "bun:test";
+import pkg from "../../package.json";
 import * as sdk from "../../src/index";
 import { KeyzoriClient } from "../../src/index";
 import type { ValidationContext } from "../../src/types";
+import { SDK_VERSION } from "../../src/version";
 
 type CapturedRequest = {
 	method: string;
 	path: string;
 	authorization: string | null;
+	clientVersion: string | null;
 	idempotencyKey: string | null;
 	contentType: string | null;
 	body: unknown;
@@ -31,6 +34,7 @@ function startFixture(
 				method: req.method,
 				path: url.pathname,
 				authorization: req.headers.get("authorization"),
+				clientVersion: req.headers.get("x-keyzori-client-version"),
 				idempotencyKey: req.headers.get("idempotency-key"),
 				contentType: req.headers.get("content-type"),
 				body: text.length > 0 ? (JSON.parse(text) as unknown) : undefined,
@@ -88,8 +92,9 @@ afterEach(() => {
 });
 
 describe("KeyzoriClient", () => {
-	test("exposes KeyzoriClient as the sole runtime export and hides credentials", () => {
+	test("exposes KeyzoriClient as the sole runtime export, locks SDK_VERSION, and hides credentials", () => {
 		expect(Object.keys(sdk)).toEqual(["KeyzoriClient"]);
+		expect(SDK_VERSION).toBe(pkg.version);
 		const client = new KeyzoriClient({
 			baseUrl: "https://keyzori.example.com",
 			apiKey: "kz_secret_api_key_value",
@@ -183,10 +188,14 @@ describe("KeyzoriClient", () => {
 		}
 
 		expect(fixture.requests).toHaveLength(4);
+		for (const request of fixture.requests) {
+			expect(request.clientVersion).toBe(pkg.version);
+		}
 		expect(fixture.requests[0]).toMatchObject({
 			method: "POST",
 			path: "/validate",
 			authorization: "Bearer kz_backend_key",
+			clientVersion: pkg.version,
 			idempotencyKey: null,
 			contentType: "application/json",
 			body: { license: "lic_abc_123" },
@@ -400,6 +409,49 @@ describe("KeyzoriClient", () => {
 		}
 	});
 
+	test("maps HTTP 400 CLIENT_VERSION_REQUIRED and 426 CLIENT_VERSION_UNSUPPORTED to non-retryable errors", async () => {
+		const responses = [
+			errorEnvelope(
+				400,
+				"CLIENT_VERSION_REQUIRED",
+				"X-Keyzori-Client-Version header is required",
+				false,
+				"req_400_ver",
+			),
+			errorEnvelope(
+				426,
+				"CLIENT_VERSION_UNSUPPORTED",
+				"Client version is not supported by this server",
+				false,
+				"req_426_ver",
+			),
+		];
+		let idx = 0;
+		const fixture = startFixture(() => responses[idx++]!);
+		const client = new KeyzoriClient({
+			baseUrl: fixture.baseUrl,
+			apiKey: "kz_backend_key",
+		});
+
+		await expect(client.validate("lic_test")).rejects.toMatchObject({
+			code: "CLIENT_VERSION_REQUIRED",
+			status: 400,
+			retryable: false,
+			requestId: "req_400_ver",
+		});
+
+		await expect(client.validate("lic_test")).rejects.toMatchObject({
+			code: "CLIENT_VERSION_UNSUPPORTED",
+			status: 426,
+			retryable: false,
+			requestId: "req_426_ver",
+		});
+
+		for (const request of fixture.requests) {
+			expect(request.clientVersion).toBe(pkg.version);
+		}
+	});
+
 	test("refuses redirects without following them", async () => {
 		let followed = false;
 		const server = Bun.serve({
@@ -557,12 +609,16 @@ describe("KeyzoriClient", () => {
 			method: "POST",
 			path: "/api/licenses/consume",
 			authorization: "Bearer kz_usage_key",
+			clientVersion: pkg.version,
 			idempotencyKey: "job-1",
 			body: {
 				licenseId,
 				usage: { exports: "1.250000" },
 			},
 		});
+		for (const request of fixture.requests) {
+			expect(request.clientVersion).toBe(pkg.version);
+		}
 		expect(
 			Object.hasOwn(fixture.requests[0]?.body as object, "idempotencyKey"),
 		).toBe(false);

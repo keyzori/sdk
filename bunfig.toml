@@ -21,9 +21,8 @@ ignorePatterns = [
   "tooling/node_modules/",
   "dist/",
   ".cache/",
-  # Release Please owns these generated files.
+  # Keep generated or external tool files untouched.
   "CHANGELOG.md",
-  ".release-please-manifest.json",
   "renovate.json",
   # Keep the synced OpenAPI snapshot untouched so its SHA-256 stays exact.
   "openapi/openapi.json",
