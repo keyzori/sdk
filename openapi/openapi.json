@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Keyzori",
-    "version": "3.0.0-beta.5",
+    "version": "3.0.0-beta.6",
     "description": "Keyzori validates licence credentials and tracks usage. Consumption requires the environment master or an API key with the relevant usage and group permissions. New API keys start without grants."
   },
   "paths": {
